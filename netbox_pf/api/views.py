@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.api.viewsets import NetBoxModelViewSet
 from .. import filtersets
-from ..models import Alias, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule
+from ..models import (
+    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule,
+)
 from .serializers import (
-    AliasSerializer, FirewallRuleSerializer, GatewayGroupMemberSerializer, GatewayGroupSerializer,
-    GatewaySerializer, NATRuleSerializer,
+    AliasSerializer, FirewallCategorySerializer, FirewallRuleSerializer,
+    GatewayGroupMemberSerializer, GatewayGroupSerializer, GatewaySerializer, NATRuleSerializer,
 )
 
 
@@ -26,6 +28,12 @@ class NATRuleViewSet(NetBoxModelViewSet):
     queryset = NATRule.objects.prefetch_related("device", "tags")
     serializer_class = NATRuleSerializer
     filterset_class = filtersets.NATRuleFilterSet
+
+
+class FirewallCategoryViewSet(NetBoxModelViewSet):
+    queryset = FirewallCategory.objects.prefetch_related("device", "tags")
+    serializer_class = FirewallCategorySerializer
+    filterset_class = filtersets.FirewallCategoryFilterSet
 
 
 class GatewayViewSet(NetBoxModelViewSet):

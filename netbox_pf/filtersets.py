@@ -3,7 +3,9 @@ import django_filters
 from dcim.models import Device
 from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
-from .models import Alias, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule
+from .models import (
+    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule,
+)
 
 
 class AliasFilterSet(NetBoxModelFilterSet):
@@ -74,6 +76,22 @@ class NATRuleFilterSet(NetBoxModelFilterSet):
             | Q(source__icontains=value) | Q(destination__icontains=value)
             | Q(target__icontains=value)
         )
+
+
+class FirewallCategoryFilterSet(NetBoxModelFilterSet):
+    device_id = django_filters.ModelMultipleChoiceFilter(
+        field_name="device", queryset=Device.objects.all(), label="Device (ID)"
+    )
+    device = django_filters.ModelMultipleChoiceFilter(
+        field_name="device__name", to_field_name="name", queryset=Device.objects.all(), label="Device (name)"
+    )
+
+    class Meta:
+        model = FirewallCategory
+        fields = ["id", "name", "color", "auto"]
+
+    def search(self, queryset, name, value):
+        return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
 
 
 class GatewayFilterSet(NetBoxModelFilterSet):

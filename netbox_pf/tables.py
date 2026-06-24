@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
-from .models import Alias, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule
+from .models import (
+    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule,
+)
 
 
 class AliasTable(NetBoxTable):
@@ -58,6 +60,20 @@ class NATRuleTable(NetBoxTable):
             "device", "nat_type", "sequence", "interface", "protocol", "source",
             "destination", "destination_port", "target", "local_port", "description",
         )
+
+
+class FirewallCategoryTable(NetBoxTable):
+    device = tables.Column(linkify=True)
+    name = tables.Column(linkify=True)
+    tags = columns.TagColumn(url_name="plugins:netbox_pf:firewallcategory_list")
+
+    class Meta(NetBoxTable.Meta):
+        model = FirewallCategory
+        fields = (
+            "pk", "id", "device", "name", "color", "auto", "description",
+            "tags", "created", "last_updated",
+        )
+        default_columns = ("device", "name", "color", "auto", "description")
 
 
 class GatewayTable(NetBoxTable):

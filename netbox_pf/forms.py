@@ -10,7 +10,9 @@ from .choices import (
     AliasTypeChoices, DirectionChoices, FirewallActionChoices, GatewayTriggerChoices,
     IPProtocolChoices, NATTypeChoices,
 )
-from .models import Alias, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule
+from .models import (
+    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule,
+)
 
 
 class AliasForm(NetBoxModelForm):
@@ -94,6 +96,19 @@ class FirewallRuleFilterForm(NetBoxModelFilterSetForm):
     tag = TagFilterField(FirewallRule)
 
 
+class FirewallCategoryForm(NetBoxModelForm):
+    device = DynamicModelChoiceField(queryset=Device.objects.all())
+
+    fieldsets = (
+        FieldSet("device", "name", "color", "auto", name="Category"),
+        FieldSet("description", "tags", name="Misc"),
+    )
+
+    class Meta:
+        model = FirewallCategory
+        fields = ["device", "name", "color", "auto", "description", "tags"]
+
+
 class GatewayForm(NetBoxModelForm):
     device = DynamicModelChoiceField(queryset=Device.objects.all())
 
@@ -126,6 +141,13 @@ class GatewayGroupMemberForm(NetBoxModelForm):
     class Meta:
         model = GatewayGroupMember
         fields = ["group", "gateway", "tier", "tags"]
+
+
+class FirewallCategoryFilterForm(NetBoxModelFilterSetForm):
+    model = FirewallCategory
+    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
+    auto = forms.NullBooleanField(required=False)
+    tag = TagFilterField(FirewallCategory)
 
 
 class GatewayFilterForm(NetBoxModelFilterSetForm):

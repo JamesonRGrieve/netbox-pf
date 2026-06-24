@@ -250,6 +250,35 @@ class GatewayGroup(NetBoxModel):
         return reverse("plugins:netbox_pf:gatewaygroup", args=[self.pk])
 
 
+class FirewallCategory(NetBoxModel):
+    """An OPNsense firewall category: a named, optionally-colored tag used to group rules
+    in the GUI. ``auto`` marks categories OPNsense created/manages internally."""
+
+    device = models.ForeignKey(
+        "dcim.Device", on_delete=models.CASCADE, related_name="firewall_categories"
+    )
+    name = models.CharField(max_length=128)
+    color = models.CharField(max_length=6, blank=True, help_text="Hex color without #")
+    auto = models.BooleanField(default=False)
+    description = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["device", "name"]
+        verbose_name = "Firewall Category"
+        verbose_name_plural = "Firewall Categories"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["device", "name"], name="%(app_label)s_%(class)s_unique_device_name"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.device}: {self.name}"
+
+    def get_absolute_url(self):
+        return reverse("plugins:netbox_pf:firewallcategory", args=[self.pk])
+
+
 class GatewayGroupMember(NetBoxModel):
     """Membership of a Gateway in a GatewayGroup at a failover tier (1 = primary)."""
 

@@ -31,6 +31,15 @@ urlpatterns = [
     path("nat-rules/<int:pk>/delete/", views.NATRuleDeleteView.as_view(), name="natrule_delete"),
     path("nat-rules/<int:pk>/changelog/", ObjectChangeLogView.as_view(), name="natrule_changelog", kwargs={"model": models.NATRule}),
     path("nat-rules/<int:pk>/journal/", ObjectJournalView.as_view(), name="natrule_journal", kwargs={"model": models.NATRule}),
+    # Firewall categories
+    path("categories/", views.FirewallCategoryListView.as_view(), name="firewallcategory_list"),
+    path("categories/add/", views.FirewallCategoryEditView.as_view(), name="firewallcategory_add"),
+    path("categories/delete/", views.FirewallCategoryBulkDeleteView.as_view(), name="firewallcategory_bulk_delete"),
+    path("categories/<int:pk>/", views.FirewallCategoryView.as_view(), name="firewallcategory"),
+    path("categories/<int:pk>/edit/", views.FirewallCategoryEditView.as_view(), name="firewallcategory_edit"),
+    path("categories/<int:pk>/delete/", views.FirewallCategoryDeleteView.as_view(), name="firewallcategory_delete"),
+    path("categories/<int:pk>/changelog/", ObjectChangeLogView.as_view(), name="firewallcategory_changelog", kwargs={"model": models.FirewallCategory}),
+    path("categories/<int:pk>/journal/", ObjectJournalView.as_view(), name="firewallcategory_journal", kwargs={"model": models.FirewallCategory}),
     # Gateways
     path("gateways/", views.GatewayListView.as_view(), name="gateway_list"),
     path("gateways/add/", views.GatewayEditView.as_view(), name="gateway_add"),

@@ -2,7 +2,9 @@
 from dcim.api.serializers import DeviceSerializer
 from netbox.api.serializers import NetBoxModelSerializer
 from rest_framework import serializers
-from ..models import Alias, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule
+from ..models import (
+    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule,
+)
 
 
 class AliasSerializer(NetBoxModelSerializer):
@@ -77,6 +79,19 @@ class GatewayGroupSerializer(NetBoxModelSerializer):
         model = GatewayGroup
         fields = [
             "id", "url", "display", "device", "name", "trigger", "description",
+            "tags", "custom_fields", "created", "last_updated",
+        ]
+        brief_fields = ["id", "url", "display", "device", "name"]
+
+
+class FirewallCategorySerializer(NetBoxModelSerializer):
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:firewallcategory-detail")
+    device = DeviceSerializer(nested=True)
+
+    class Meta:
+        model = FirewallCategory
+        fields = [
+            "id", "url", "display", "device", "name", "color", "auto", "description",
             "tags", "custom_fields", "created", "last_updated",
         ]
         brief_fields = ["id", "url", "display", "device", "name"]

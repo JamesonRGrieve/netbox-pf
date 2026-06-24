@@ -78,6 +78,31 @@ class NATRuleBulkDeleteView(generic.BulkDeleteView):
     table = tables.NATRuleTable
 
 
+class FirewallCategoryView(generic.ObjectView):
+    queryset = models.FirewallCategory.objects.all()
+
+
+class FirewallCategoryListView(generic.ObjectListView):
+    queryset = models.FirewallCategory.objects.all()
+    table = tables.FirewallCategoryTable
+    filterset = filtersets.FirewallCategoryFilterSet
+    filterset_form = forms.FirewallCategoryFilterForm
+
+
+class FirewallCategoryEditView(generic.ObjectEditView):
+    queryset = models.FirewallCategory.objects.all()
+    form = forms.FirewallCategoryForm
+
+
+class FirewallCategoryDeleteView(generic.ObjectDeleteView):
+    queryset = models.FirewallCategory.objects.all()
+
+
+class FirewallCategoryBulkDeleteView(generic.BulkDeleteView):
+    queryset = models.FirewallCategory.objects.all()
+    table = tables.FirewallCategoryTable
+
+
 class GatewayView(generic.ObjectView):
     queryset = models.Gateway.objects.all()
 
