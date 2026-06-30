@@ -3,12 +3,16 @@ import django_filters
 from dcim.models import Device
 from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
+from .choices import AliasTypeChoices, EndpointTypeChoices, FirewallActionChoices, NATTypeChoices
 from .models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule,
 )
 
 
 class AliasFilterSet(NetBoxModelFilterSet):
+    # Choice fields are multi-value (`?type=host&type=network`), like the FK filters below.
+    type = django_filters.MultipleChoiceFilter(choices=AliasTypeChoices)
+
     class Meta:
         model = Alias
         fields = ["id", "name", "type"]
@@ -36,6 +40,9 @@ class FirewallRuleFilterSet(NetBoxModelFilterSet):
     destination_alias_id = django_filters.ModelMultipleChoiceFilter(
         field_name="destination_alias", queryset=Alias.objects.all(), label="Destination alias (ID)",
     )
+    action = django_filters.MultipleChoiceFilter(choices=FirewallActionChoices)
+    source_type = django_filters.MultipleChoiceFilter(choices=EndpointTypeChoices)
+    destination_type = django_filters.MultipleChoiceFilter(choices=EndpointTypeChoices)
 
     class Meta:
         model = FirewallRule
@@ -62,6 +69,7 @@ class NATRuleFilterSet(NetBoxModelFilterSet):
         field_name="device__name", to_field_name="name", queryset=Device.objects.all(),
         label="Device (name)",
     )
+    nat_type = django_filters.MultipleChoiceFilter(choices=NATTypeChoices)
 
     class Meta:
         model = NATRule

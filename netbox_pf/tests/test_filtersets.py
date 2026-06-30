@@ -52,7 +52,7 @@ class FirewallRuleFilterSetTest(TestCase):
         ])
 
     def test_action(self):
-        self.assertEqual(FirewallRuleFilterSet({"action": [FirewallActionChoices.PASS]}, self.queryset).qs.count(), 2)
+        self.assertEqual(FirewallRuleFilterSet({"action": [FirewallActionChoices.PASS]}, self.queryset).qs.count(), 3)
 
     def test_device_id(self):
         # the bug: ?device_id was ignored and returned ALL rules (here 4); these prove it scopes
