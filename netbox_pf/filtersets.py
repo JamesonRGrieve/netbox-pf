@@ -5,7 +5,8 @@ from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
 from .choices import AliasTypeChoices, EndpointTypeChoices, FirewallActionChoices, NATTypeChoices
 from .models import (
-    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule,
+    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
+    ManagementACL, NATRule,
 )
 
 
@@ -150,3 +151,18 @@ class GatewayGroupMemberFilterSet(NetBoxModelFilterSet):
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(group__name__icontains=value) | Q(gateway__name__icontains=value))
+
+
+class ManagementACLFilterSet(NetBoxModelFilterSet):
+    device_id = django_filters.ModelMultipleChoiceFilter(
+        field_name="device", queryset=Device.objects.all(), label="Device (ID)"
+    )
+
+    class Meta:
+        model = ManagementACL
+        fields = ["id", "source_network"]
+
+    def search(self, queryset, name, value):
+        return queryset.filter(
+            Q(source_network__icontains=value) | Q(device__name__icontains=value)
+        )

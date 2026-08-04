@@ -2,11 +2,13 @@
 from netbox.api.viewsets import NetBoxModelViewSet
 from .. import filtersets
 from ..models import (
-    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule,
+    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
+    ManagementACL, NATRule,
 )
 from .serializers import (
     AliasSerializer, FirewallCategorySerializer, FirewallRuleSerializer,
-    GatewayGroupMemberSerializer, GatewayGroupSerializer, GatewaySerializer, NATRuleSerializer,
+    GatewayGroupMemberSerializer, GatewayGroupSerializer, GatewaySerializer,
+    ManagementACLSerializer, NATRuleSerializer,
 )
 
 
@@ -52,3 +54,9 @@ class GatewayGroupMemberViewSet(NetBoxModelViewSet):
     queryset = GatewayGroupMember.objects.prefetch_related("group", "gateway", "tags")
     serializer_class = GatewayGroupMemberSerializer
     filterset_class = filtersets.GatewayGroupMemberFilterSet
+
+
+class ManagementACLViewSet(NetBoxModelViewSet):
+    queryset = ManagementACL.objects.prefetch_related("device", "tags")
+    serializer_class = ManagementACLSerializer
+    filterset_class = filtersets.ManagementACLFilterSet

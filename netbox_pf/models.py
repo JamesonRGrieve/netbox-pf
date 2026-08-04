@@ -298,3 +298,36 @@ class GatewayGroupMember(NetBoxModel):
 
     def get_absolute_url(self):
         return reverse("plugins:netbox_pf:gatewaygroup", args=[self.group.pk])
+
+
+class ManagementACL(NetBoxModel):
+    """A per-device management-plane access source (CIDR) and the interfaces it applies to.
+    Realized as always-on anti-lockout firewall rules so the pipeline never locks itself out."""
+
+    device = models.ForeignKey(
+        "dcim.Device", on_delete=models.CASCADE, related_name="management_acls"
+    )
+    source_network = models.CharField(
+        max_length=64, help_text="Source CIDR (e.g. 192.168.7.0/24) allowed management access."
+    )
+    interfaces = models.JSONField(
+        default=list, blank=True,
+        help_text='Interfaces the ACL applies to (e.g. ["wan", "lan"]). Empty = default wan+lan.'
+    )
+    description = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["device", "source_network"]
+        verbose_name = "Management ACL"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["device", "source_network"],
+                name="netbox_pf_managementacl_unique_device_source",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.device}: {self.source_network}"
+
+    def get_absolute_url(self):
+        return reverse("plugins:netbox_pf:managementacl", args=[self.pk])

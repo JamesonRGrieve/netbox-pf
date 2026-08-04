@@ -12,5 +12,6 @@ router.register("categories", views.FirewallCategoryViewSet)
 router.register("gateways", views.GatewayViewSet)
 router.register("gateway-groups", views.GatewayGroupViewSet)
 router.register("gateway-group-members", views.GatewayGroupMemberViewSet)
+router.register("management-acls", views.ManagementACLViewSet)
 
 urlpatterns = router.urls
