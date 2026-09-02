@@ -113,7 +113,7 @@ class GatewayForm(NetBoxModelForm):
     device = DynamicModelChoiceField(queryset=Device.objects.all())
 
     fieldsets = (
-        FieldSet("device", "name", "interface", "ipprotocol", "address", "monitor_ip", name="Gateway"),
+        FieldSet("device", "name", "interface", "ipprotocol", "address", "monitor_ip", "monitor_disable", name="Gateway"),
         FieldSet("weight", "priority", "far_gateway", "default_gateway", "disabled", name="Options"),
         FieldSet("description", "tags", name="Misc"),
     )
@@ -121,7 +121,7 @@ class GatewayForm(NetBoxModelForm):
     class Meta:
         model = Gateway
         fields = [
-            "device", "name", "interface", "ipprotocol", "address", "monitor_ip", "weight",
+            "device", "name", "interface", "ipprotocol", "address", "monitor_ip", "monitor_disable", "weight",
             "priority", "far_gateway", "default_gateway", "disabled", "description", "tags",
         ]
 

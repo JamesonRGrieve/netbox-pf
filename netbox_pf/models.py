@@ -205,6 +205,11 @@ class Gateway(NetBoxModel):
     monitor_ip = models.GenericIPAddressField(
         null=True, blank=True, help_text="Address to probe for health (blank = the gateway IP)."
     )
+    monitor_disable = models.BooleanField(
+        default=False,
+        help_text="Disable dpinger health monitoring (pfSense monitor_disable / OPNsense disable "
+        "monitoring) — for a gateway whose next-hop does not answer ICMP, e.g. a WG tunnel peer.",
+    )
     weight = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1)])
     priority = models.PositiveSmallIntegerField(
         default=255, help_text="pf gateway priority; lower is preferred."

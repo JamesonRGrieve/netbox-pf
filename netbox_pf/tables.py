@@ -85,7 +85,7 @@ class GatewayTable(NetBoxTable):
         model = Gateway
         fields = (
             "pk", "id", "device", "name", "interface", "address", "ipprotocol", "monitor_ip",
-            "weight", "priority", "far_gateway", "default_gateway", "disabled", "description",
+            "monitor_disable", "weight", "priority", "far_gateway", "default_gateway", "disabled", "description",
             "tags", "created", "last_updated",
         )
         default_columns = ("device", "name", "interface", "address", "priority", "default_gateway")

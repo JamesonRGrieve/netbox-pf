@@ -66,7 +66,7 @@ class GatewaySerializer(NetBoxModelSerializer):
         model = Gateway
         fields = [
             "id", "url", "display", "device", "name", "interface", "address", "ipprotocol",
-            "monitor_ip", "weight", "priority", "far_gateway", "default_gateway", "disabled",
+            "monitor_ip", "monitor_disable", "weight", "priority", "far_gateway", "default_gateway", "disabled",
             "description", "tags", "custom_fields", "created", "last_updated",
         ]
         brief_fields = ["id", "url", "display", "device", "name"]
