@@ -64,12 +64,12 @@ module's `firewall_rules` contract reads it back to reconcile the live boxes.
 |------|----------------|
 | `__init__.py` | `PluginConfig` — name `netbox_pf`, `base_url='pf'`, min/max NetBox version |
 | `choices.py` | `ChoiceSet`s: action, direction, ipprotocol, endpoint-type, alias-type |
-| `models.py` | `Alias`, `FirewallRule` — the native pf schema (see §Model) |
+| `models.py` | `Alias`, `FirewallRule`, `MSSClamp`, … — the native pf schema (see §Model) |
 | `migrations/` | schema migrations — regenerate with `makemigrations netbox_pf` against the target NetBox; never hand-edit generated state |
 | `api/serializers.py`, `api/views.py`, `api/urls.py` | REST API (`NetBoxModelViewSet`) — the contract `ansible-tofu` reads |
 | `filtersets.py` | `NetBoxModelFilterSet` per model (drives API + UI filtering) |
 | `tables.py`, `forms.py`, `navigation.py`, `views.py`, `urls.py`, `templates/` | UI layer |
-| `graphql/` | GraphQL types (optional) |
+| `graphql/` | GraphQL types — `MSSClampType` only so far (`schema` list in `graphql/__init__.py`); a type whose `str()` reads FKs must declare them on `display` (`select_related`) or the optimizer leaves them unloaded |
 
 ### Model — the pf SoT (lossless by construction)
 - **`Alias`**: `name`, `type` (host/network/port/url/urljson/geoip/mac/external),
@@ -80,6 +80,12 @@ module's `firewall_rules` contract reads it back to reconcile the live boxes.
   `*_port`); `gateway` (policy-route), `quick`, `log`, `statetype`, `sched`, `tcpflags`,
   `icmptype`, `reply_to`, `tag`, `disabled`, `description`. Every pf field is a real
   column → an OPNsense `<filter><rule>` round-trips with **zero loss**.
+- **`MSSClamp`**: `device` FK + `interface` (OneToOne → `dcim.Interface`, so one clamp per
+  interface; `clean()` rejects an interface of another device) + `mss` (`MSS_MIN`–`MSS_MAX`,
+  576–9000) + `description`. It is OPNsense's interface `<mss>` (a pf scrub max-mss rule).
+  The interface may be an overlay segment's gateway interface (e.g. `HOME_HOSTS`): the
+  pipeline realizes that clamp on the box's segment bridge, never as an assignment of a
+  non-device. Replaces the legacy `mss_clamp` custom field on `dcim.Interface`.
 
 ---
 
@@ -97,6 +103,10 @@ module's `firewall_rules` contract reads it back to reconcile the live boxes.
   the lowest-hanging fruit.
 - **Run**: `python /opt/netbox/app/netbox/manage.py test netbox_pf --keepdb -v2`
   (or `pytest` with `pytest-django` + `DJANGO_SETTINGS_MODULE=netbox.settings`).
+- **API tests** compose the `APIViewTestCases` mixins with the plain `_PluginAPI` mixin
+  (`view_namespace = "plugins-api:netbox_pf"`); `_CRUD` is a tuple, never a TestCase
+  subclass, or the runner collects it as a model-less class. A model with a GraphQL type
+  runs the full `APIViewTestCase` with `graphql_base_name = "netbox_pf_<name>"`.
 - **Coverage bar**: every model, serializer, filterset, and view has tests; the pf
   round-trip (`<filter><rule>` → `FirewallRule` → `firewall_rules` contract) has an
   end-to-end test that asserts **zero field loss**.

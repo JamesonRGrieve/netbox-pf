@@ -22,6 +22,12 @@ _categories = PluginMenuItem(
     buttons=[PluginMenuButton("plugins:netbox_pf:firewallcategory_add", "Add", "mdi mdi-plus-thick")],
 )
 
+_mss_clamps = PluginMenuItem(
+    link="plugins:netbox_pf:mssclamp_list",
+    link_text="MSS Clamps",
+    buttons=[PluginMenuButton("plugins:netbox_pf:mssclamp_add", "Add", "mdi mdi-plus-thick")],
+)
+
 _gateways = PluginMenuItem(
     link="plugins:netbox_pf:gateway_list",
     link_text="Gateways",
@@ -41,7 +47,7 @@ _gw_members = PluginMenuItem(
 menu = PluginMenu(
     label="Firewall (pf)",
     groups=(
-        ("pf", (_rules, _nat, _aliases, _categories)),
+        ("pf", (_rules, _nat, _aliases, _categories, _mss_clamps)),
         ("Routing", (_gateways, _gw_groups, _gw_members)),
     ),
     icon_class="mdi mdi-firewall",

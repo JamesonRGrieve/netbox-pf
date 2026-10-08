@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from dcim.models import Device
+from dcim.models import Device, Interface
 from django import forms
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from utilities.forms.fields import (
@@ -11,7 +11,7 @@ from .choices import (
     IPProtocolChoices, NATTypeChoices,
 )
 from .models import (
-    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule,
+    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, MSSClamp, NATRule,
 )
 
 
@@ -170,3 +170,27 @@ class GatewayGroupMemberFilterForm(NetBoxModelFilterSetForm):
     group_id = DynamicModelMultipleChoiceField(queryset=GatewayGroup.objects.all(), required=False, label="Group")
     gateway_id = DynamicModelMultipleChoiceField(queryset=Gateway.objects.all(), required=False, label="Gateway")
     tag = TagFilterField(GatewayGroupMember)
+
+
+class MSSClampForm(NetBoxModelForm):
+    device = DynamicModelChoiceField(queryset=Device.objects.all())
+    interface = DynamicModelChoiceField(queryset=Interface.objects.all(), query_params={"device_id": "$device"})
+
+    fieldsets = (
+        FieldSet("device", "interface", "mss", "description", name="MSS clamp"),
+        FieldSet("tags", name="Misc"),
+    )
+
+    class Meta:
+        model = MSSClamp
+        fields = ("device", "interface", "mss", "description", "tags")
+
+
+class MSSClampFilterForm(NetBoxModelFilterSetForm):
+    model = MSSClamp
+    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
+    interface_id = DynamicModelMultipleChoiceField(
+        queryset=Interface.objects.all(), required=False, query_params={"device_id": "$device_id"}, label="Interface"
+    )
+    mss = forms.IntegerField(required=False, label="MSS")
+    tag = TagFilterField(MSSClamp)

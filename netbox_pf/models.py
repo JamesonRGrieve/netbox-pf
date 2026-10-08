@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Native pf/OPNsense firewall model. Each pf field is a real column → zero-loss SoT."""
-from django.core.validators import MinValueValidator
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
@@ -336,3 +337,40 @@ class ManagementACL(NetBoxModel):
 
     def get_absolute_url(self):
         return reverse("plugins:netbox_pf:managementacl", args=[self.pk])
+
+
+MSS_MIN = 576
+MSS_MAX = 9000
+
+
+class MSSClamp(NetBoxModel):
+    """A TCP MSS clamp on one firewall interface: OPNsense's interface `<mss>` (realized as a pf
+    scrub max-mss rule). `interface` is the NetBox interface the clamp belongs to — a physical
+    device interface, or the gateway interface of an overlay segment, which the pipeline realizes
+    on that box's segment bridge."""
+
+    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="pf_mss_clamps")
+    interface = models.OneToOneField(
+        "dcim.Interface", on_delete=models.CASCADE, related_name="pf_mss_clamp",
+        help_text="Interface of `device` the clamp applies to (one clamp per interface).",
+    )
+    mss = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(MSS_MIN), MaxValueValidator(MSS_MAX)],
+        help_text="OPNsense interface MSS value; the box clamps TCP MSS to this minus the TCP/IP header size.",
+    )
+    description = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ("device", "interface")
+        verbose_name = "MSS clamp"
+
+    def __str__(self):
+        return f"{self.device}: {self.interface.name}"
+
+    def get_absolute_url(self):
+        return reverse("plugins:netbox_pf:mssclamp", args=[self.pk])
+
+    def clean(self):
+        super().clean()
+        if self.device_id and self.interface_id and self.interface.device_id != self.device_id:
+            raise ValidationError({"interface": f"Interface {self.interface} does not belong to {self.device}."})

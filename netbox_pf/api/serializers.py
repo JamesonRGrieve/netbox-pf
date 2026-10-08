@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from dcim.api.serializers import DeviceSerializer
+from dcim.api.serializers import DeviceSerializer, InterfaceSerializer
 from netbox.api.serializers import NetBoxModelSerializer
 from rest_framework import serializers
 from ..models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, NATRule,
+    ManagementACL, MSSClamp, NATRule,
 )
 
 
@@ -123,3 +123,17 @@ class ManagementACLSerializer(NetBoxModelSerializer):
             "tags", "custom_fields", "created", "last_updated",
         ]
         brief_fields = ["id", "url", "display", "device", "source_network"]
+
+
+class MSSClampSerializer(NetBoxModelSerializer):
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:mssclamp-detail")
+    device = DeviceSerializer(nested=True)
+    interface = InterfaceSerializer(nested=True)
+
+    class Meta:
+        model = MSSClamp
+        fields = (
+            "id", "url", "display", "device", "interface", "mss", "description",
+            "tags", "custom_fields", "created", "last_updated",
+        )
+        brief_fields = ("id", "url", "display", "device", "interface", "mss")

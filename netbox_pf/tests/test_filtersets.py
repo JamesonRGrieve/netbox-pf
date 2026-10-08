@@ -1,12 +1,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """FilterSet tests against a real DB (no mocks)."""
+from dcim.choices import InterfaceTypeChoices
+from dcim.models import Interface
 from django.test import TestCase
 from utilities.testing import create_test_device
+
 from netbox_pf.choices import (
-    AliasTypeChoices, EndpointTypeChoices, FirewallActionChoices, NATTypeChoices,
+    AliasTypeChoices,
+    EndpointTypeChoices,
+    FirewallActionChoices,
+    NATTypeChoices,
 )
-from netbox_pf.filtersets import AliasFilterSet, FirewallRuleFilterSet, NATRuleFilterSet
-from netbox_pf.models import Alias, FirewallRule, NATRule
+from netbox_pf.filtersets import AliasFilterSet, FirewallRuleFilterSet, MSSClampFilterSet, NATRuleFilterSet
+from netbox_pf.models import Alias, FirewallRule, MSSClamp, NATRule
 
 
 class AliasFilterSetTest(TestCase):
@@ -92,3 +98,41 @@ class NATRuleFilterSetTest(TestCase):
 
     def test_nat_type(self):
         self.assertEqual(NATRuleFilterSet({"nat_type": [NATTypeChoices.PORT_FORWARD]}, self.queryset).qs.count(), 2)
+
+
+class MSSClampFilterSetTest(TestCase):
+    queryset = MSSClamp.objects.all()
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.house = create_test_device("house")
+        cls.shop = create_test_device("shop")
+        virtual = InterfaceTypeChoices.TYPE_VIRTUAL
+        cls.bge4 = Interface.objects.create(device=cls.house, name="bge4", type=virtual)
+        cls.house_hh = Interface.objects.create(device=cls.house, name="HOME_HOSTS", type=virtual)
+        cls.shop_hh = Interface.objects.create(device=cls.shop, name="HOME_HOSTS", type=virtual)
+        MSSClamp.objects.bulk_create([
+            MSSClamp(device=cls.house, interface=cls.bge4, mss=1340, description="wan"),
+            MSSClamp(device=cls.house, interface=cls.house_hh, mss=1240),
+            MSSClamp(device=cls.shop, interface=cls.shop_hh, mss=1240),
+        ])
+
+    def test_device_id(self):
+        self.assertEqual(MSSClampFilterSet({"device_id": [self.house.pk]}, self.queryset).qs.count(), 2)
+        self.assertEqual(MSSClampFilterSet({"device_id": [self.shop.pk]}, self.queryset).qs.count(), 1)
+
+    def test_device_name(self):
+        self.assertEqual(MSSClampFilterSet({"device": ["house"]}, self.queryset).qs.count(), 2)
+
+    def test_interface_id(self):
+        qs = MSSClampFilterSet({"interface_id": [self.shop_hh.pk]}, self.queryset).qs
+        self.assertEqual([c.device for c in qs], [self.shop])
+
+    def test_mss(self):
+        self.assertEqual(MSSClampFilterSet({"mss": [1240]}, self.queryset).qs.count(), 2)
+        self.assertEqual(MSSClampFilterSet({"mss": [1340]}, self.queryset).qs.count(), 1)
+
+    def test_search(self):
+        self.assertEqual(MSSClampFilterSet({"q": "HOME_HOSTS"}, self.queryset).qs.count(), 2)
+        self.assertEqual(MSSClampFilterSet({"q": "shop"}, self.queryset).qs.count(), 1)
+        self.assertEqual(MSSClampFilterSet({"q": "wan"}, self.queryset).qs.count(), 1)

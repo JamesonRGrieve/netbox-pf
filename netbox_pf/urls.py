@@ -67,4 +67,13 @@ urlpatterns = [
     path("gateway-group-members/<int:pk>/delete/", views.GatewayGroupMemberDeleteView.as_view(), name="gatewaygroupmember_delete"),
     path("gateway-group-members/<int:pk>/changelog/", ObjectChangeLogView.as_view(), name="gatewaygroupmember_changelog", kwargs={"model": models.GatewayGroupMember}),
     path("gateway-group-members/<int:pk>/journal/", ObjectJournalView.as_view(), name="gatewaygroupmember_journal", kwargs={"model": models.GatewayGroupMember}),
+    # MSS clamps
+    path("mss-clamps/", views.MSSClampListView.as_view(), name="mssclamp_list"),
+    path("mss-clamps/add/", views.MSSClampEditView.as_view(), name="mssclamp_add"),
+    path("mss-clamps/delete/", views.MSSClampBulkDeleteView.as_view(), name="mssclamp_bulk_delete"),
+    path("mss-clamps/<int:pk>/", views.MSSClampView.as_view(), name="mssclamp"),
+    path("mss-clamps/<int:pk>/edit/", views.MSSClampEditView.as_view(), name="mssclamp_edit"),
+    path("mss-clamps/<int:pk>/delete/", views.MSSClampDeleteView.as_view(), name="mssclamp_delete"),
+    path("mss-clamps/<int:pk>/changelog/", ObjectChangeLogView.as_view(), name="mssclamp_changelog", kwargs={"model": models.MSSClamp}),
+    path("mss-clamps/<int:pk>/journal/", ObjectJournalView.as_view(), name="mssclamp_journal", kwargs={"model": models.MSSClamp}),
 ]

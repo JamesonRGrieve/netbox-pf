@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import django_filters
-from dcim.models import Device
+from dcim.models import Device, Interface
 from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
 from .choices import AliasTypeChoices, EndpointTypeChoices, FirewallActionChoices, NATTypeChoices
 from .models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, NATRule,
+    ManagementACL, MSSClamp, NATRule,
 )
 
 
@@ -165,4 +165,25 @@ class ManagementACLFilterSet(NetBoxModelFilterSet):
     def search(self, queryset, name, value):
         return queryset.filter(
             Q(source_network__icontains=value) | Q(device__name__icontains=value)
+        )
+
+
+class MSSClampFilterSet(NetBoxModelFilterSet):
+    device_id = django_filters.ModelMultipleChoiceFilter(
+        field_name="device", queryset=Device.objects.all(), label="Device (ID)"
+    )
+    device = django_filters.ModelMultipleChoiceFilter(
+        field_name="device__name", to_field_name="name", queryset=Device.objects.all(), label="Device (name)"
+    )
+    interface_id = django_filters.ModelMultipleChoiceFilter(
+        field_name="interface", queryset=Interface.objects.all(), label="Interface (ID)"
+    )
+
+    class Meta:
+        model = MSSClamp
+        fields = ("id", "mss", "description")
+
+    def search(self, queryset, name, value):
+        return queryset.filter(
+            Q(interface__name__icontains=value) | Q(device__name__icontains=value) | Q(description__icontains=value)
         )

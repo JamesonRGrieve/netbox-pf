@@ -176,3 +176,28 @@ class GatewayGroupMemberDeleteView(generic.ObjectDeleteView):
 class GatewayGroupMemberBulkDeleteView(generic.BulkDeleteView):
     queryset = models.GatewayGroupMember.objects.all()
     table = tables.GatewayGroupMemberTable
+
+
+class MSSClampView(generic.ObjectView):
+    queryset = models.MSSClamp.objects.all()
+
+
+class MSSClampListView(generic.ObjectListView):
+    queryset = models.MSSClamp.objects.all()
+    table = tables.MSSClampTable
+    filterset = filtersets.MSSClampFilterSet
+    filterset_form = forms.MSSClampFilterForm
+
+
+class MSSClampEditView(generic.ObjectEditView):
+    queryset = models.MSSClamp.objects.all()
+    form = forms.MSSClampForm
+
+
+class MSSClampDeleteView(generic.ObjectDeleteView):
+    queryset = models.MSSClamp.objects.all()
+
+
+class MSSClampBulkDeleteView(generic.BulkDeleteView):
+    queryset = models.MSSClamp.objects.all()
+    table = tables.MSSClampTable

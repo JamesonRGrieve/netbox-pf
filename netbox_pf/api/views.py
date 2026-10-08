@@ -3,12 +3,12 @@ from netbox.api.viewsets import NetBoxModelViewSet
 from .. import filtersets
 from ..models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, NATRule,
+    ManagementACL, MSSClamp, NATRule,
 )
 from .serializers import (
     AliasSerializer, FirewallCategorySerializer, FirewallRuleSerializer,
     GatewayGroupMemberSerializer, GatewayGroupSerializer, GatewaySerializer,
-    ManagementACLSerializer, NATRuleSerializer,
+    ManagementACLSerializer, MSSClampSerializer, NATRuleSerializer,
 )
 
 
@@ -60,3 +60,9 @@ class ManagementACLViewSet(NetBoxModelViewSet):
     queryset = ManagementACL.objects.prefetch_related("device", "tags")
     serializer_class = ManagementACLSerializer
     filterset_class = filtersets.ManagementACLFilterSet
+
+
+class MSSClampViewSet(NetBoxModelViewSet):
+    queryset = MSSClamp.objects.prefetch_related("device", "interface", "tags")
+    serializer_class = MSSClampSerializer
+    filterset_class = filtersets.MSSClampFilterSet

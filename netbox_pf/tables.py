@@ -2,7 +2,7 @@
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 from .models import (
-    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, NATRule,
+    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, MSSClamp, NATRule,
 )
 
 
@@ -111,3 +111,15 @@ class GatewayGroupMemberTable(NetBoxTable):
         model = GatewayGroupMember
         fields = ("pk", "id", "group", "gateway", "tier", "tags", "created", "last_updated")
         default_columns = ("group", "gateway", "tier")
+
+
+class MSSClampTable(NetBoxTable):
+    device = tables.Column(linkify=True)
+    interface = tables.Column(linkify=True)
+    mss = tables.Column(linkify=True, verbose_name="MSS")
+    tags = columns.TagColumn(url_name="plugins:netbox_pf:mssclamp_list")
+
+    class Meta(NetBoxTable.Meta):
+        model = MSSClamp
+        fields = ("pk", "id", "device", "interface", "mss", "description", "tags", "created", "last_updated")
+        default_columns = ("device", "interface", "mss", "description")
