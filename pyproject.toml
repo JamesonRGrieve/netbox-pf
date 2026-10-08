@@ -25,6 +25,10 @@ Repository = "https://github.com/JamesonRGrieve/netbox-pf"
 [tool.setuptools.packages.find]
 include = ["netbox_pf*"]
 
+[tool.setuptools.package-data]
+# The object detail templates must ship in the wheel (prod installs a non-editable wheel from git).
+netbox_pf = ["templates/**/*.html"]
+
 [tool.black]
 line-length = 100
 
