@@ -8,17 +8,24 @@ from utilities.testing import APIViewTestCases, create_test_device
 from netbox_pf.models import Alias, FirewallRule, NATRule
 
 
-class _CRUD(
+class _PluginAPI:
+    """Plugin API views live under the `plugins-api:` namespace. A plain mixin, not a TestCase,
+    so the runner never collects it as a model-less test class."""
+
+    view_namespace = "plugins-api:netbox_pf"
+
+
+_CRUD = (
+    _PluginAPI,
     APIViewTestCases.GetObjectViewTestCase,
     APIViewTestCases.ListObjectsViewTestCase,
     APIViewTestCases.CreateObjectViewTestCase,
     APIViewTestCases.UpdateObjectViewTestCase,
     APIViewTestCases.DeleteObjectViewTestCase,
-):
-    pass
+)
 
 
-class AliasAPITest(_CRUD):
+class AliasAPITest(*_CRUD):
     model = Alias
     brief_fields = ["display", "id", "name", "type", "url"]
     create_data = [
@@ -37,7 +44,7 @@ class AliasAPITest(_CRUD):
         ])
 
 
-class FirewallRuleAPITest(_CRUD):
+class FirewallRuleAPITest(*_CRUD):
     model = FirewallRule
     brief_fields = ["action", "device", "display", "id", "sequence", "url"]
     bulk_update_data = {"log": True}
@@ -59,7 +66,7 @@ class FirewallRuleAPITest(_CRUD):
         ]
 
 
-class NATRuleAPITest(_CRUD):
+class NATRuleAPITest(*_CRUD):
     model = NATRule
     brief_fields = ["device", "display", "id", "nat_type", "sequence", "url"]
     bulk_update_data = {"disabled": True}
