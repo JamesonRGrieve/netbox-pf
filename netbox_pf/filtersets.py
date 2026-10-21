@@ -3,10 +3,11 @@ import django_filters
 from dcim.models import Device, Interface
 from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
+from netbox_dns.models import Zone
 from .choices import AliasTypeChoices, EndpointTypeChoices, FirewallActionChoices, NATTypeChoices
 from .models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, MSSClamp, NATRule,
+    ManagementACL, MSSClamp, NATRule, ResolverZone,
 )
 
 
@@ -186,4 +187,28 @@ class MSSClampFilterSet(NetBoxModelFilterSet):
     def search(self, queryset, name, value):
         return queryset.filter(
             Q(interface__name__icontains=value) | Q(device__name__icontains=value) | Q(description__icontains=value)
+        )
+
+
+class ResolverZoneFilterSet(NetBoxModelFilterSet):
+    device_id = django_filters.ModelMultipleChoiceFilter(
+        field_name="device", queryset=Device.objects.all(), label="Device (ID)"
+    )
+    device = django_filters.ModelMultipleChoiceFilter(
+        field_name="device__name", to_field_name="name", queryset=Device.objects.all(), label="Device (name)"
+    )
+    zone_id = django_filters.ModelMultipleChoiceFilter(
+        field_name="zone", queryset=Zone.objects.all(), label="Zone (ID)"
+    )
+    zone = django_filters.ModelMultipleChoiceFilter(
+        field_name="zone__name", to_field_name="name", queryset=Zone.objects.all(), label="Zone (name)"
+    )
+
+    class Meta:
+        model = ResolverZone
+        fields = ("id", "description")
+
+    def search(self, queryset, name, value):
+        return queryset.filter(
+            Q(zone__name__icontains=value) | Q(device__name__icontains=value) | Q(description__icontains=value)
         )

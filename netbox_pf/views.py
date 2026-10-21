@@ -201,3 +201,28 @@ class MSSClampDeleteView(generic.ObjectDeleteView):
 class MSSClampBulkDeleteView(generic.BulkDeleteView):
     queryset = models.MSSClamp.objects.all()
     table = tables.MSSClampTable
+
+
+class ResolverZoneView(generic.ObjectView):
+    queryset = models.ResolverZone.objects.all()
+
+
+class ResolverZoneListView(generic.ObjectListView):
+    queryset = models.ResolverZone.objects.all()
+    table = tables.ResolverZoneTable
+    filterset = filtersets.ResolverZoneFilterSet
+    filterset_form = forms.ResolverZoneFilterForm
+
+
+class ResolverZoneEditView(generic.ObjectEditView):
+    queryset = models.ResolverZone.objects.all()
+    form = forms.ResolverZoneForm
+
+
+class ResolverZoneDeleteView(generic.ObjectDeleteView):
+    queryset = models.ResolverZone.objects.all()
+
+
+class ResolverZoneBulkDeleteView(generic.BulkDeleteView):
+    queryset = models.ResolverZone.objects.all()
+    table = tables.ResolverZoneTable

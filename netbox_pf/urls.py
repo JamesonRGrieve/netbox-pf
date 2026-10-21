@@ -76,4 +76,13 @@ urlpatterns = [
     path("mss-clamps/<int:pk>/delete/", views.MSSClampDeleteView.as_view(), name="mssclamp_delete"),
     path("mss-clamps/<int:pk>/changelog/", ObjectChangeLogView.as_view(), name="mssclamp_changelog", kwargs={"model": models.MSSClamp}),
     path("mss-clamps/<int:pk>/journal/", ObjectJournalView.as_view(), name="mssclamp_journal", kwargs={"model": models.MSSClamp}),
+    # Resolver zones
+    path("resolver-zones/", views.ResolverZoneListView.as_view(), name="resolverzone_list"),
+    path("resolver-zones/add/", views.ResolverZoneEditView.as_view(), name="resolverzone_add"),
+    path("resolver-zones/delete/", views.ResolverZoneBulkDeleteView.as_view(), name="resolverzone_bulk_delete"),
+    path("resolver-zones/<int:pk>/", views.ResolverZoneView.as_view(), name="resolverzone"),
+    path("resolver-zones/<int:pk>/edit/", views.ResolverZoneEditView.as_view(), name="resolverzone_edit"),
+    path("resolver-zones/<int:pk>/delete/", views.ResolverZoneDeleteView.as_view(), name="resolverzone_delete"),
+    path("resolver-zones/<int:pk>/changelog/", ObjectChangeLogView.as_view(), name="resolverzone_changelog", kwargs={"model": models.ResolverZone}),
+    path("resolver-zones/<int:pk>/journal/", ObjectJournalView.as_view(), name="resolverzone_journal", kwargs={"model": models.ResolverZone}),
 ]

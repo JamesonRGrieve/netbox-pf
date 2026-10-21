@@ -3,7 +3,7 @@
 from dcim.choices import InterfaceTypeChoices
 from dcim.models import Interface
 from django.test import TestCase
-from utilities.testing import create_test_device
+from utilities.testing import ChangeLoggedFilterSetTests, create_test_device
 
 from netbox_pf.choices import (
     AliasTypeChoices,
@@ -11,8 +11,15 @@ from netbox_pf.choices import (
     FirewallActionChoices,
     NATTypeChoices,
 )
-from netbox_pf.filtersets import AliasFilterSet, FirewallRuleFilterSet, MSSClampFilterSet, NATRuleFilterSet
-from netbox_pf.models import Alias, FirewallRule, MSSClamp, NATRule
+from netbox_pf.filtersets import (
+    AliasFilterSet,
+    FirewallRuleFilterSet,
+    MSSClampFilterSet,
+    NATRuleFilterSet,
+    ResolverZoneFilterSet,
+)
+from netbox_pf.models import Alias, FirewallRule, MSSClamp, NATRule, ResolverZone
+from netbox_pf.tests.factories import make_zone
 
 
 class AliasFilterSetTest(TestCase):
@@ -136,3 +143,45 @@ class MSSClampFilterSetTest(TestCase):
         self.assertEqual(MSSClampFilterSet({"q": "HOME_HOSTS"}, self.queryset).qs.count(), 2)
         self.assertEqual(MSSClampFilterSet({"q": "shop"}, self.queryset).qs.count(), 1)
         self.assertEqual(MSSClampFilterSet({"q": "wan"}, self.queryset).qs.count(), 1)
+
+
+class ResolverZoneFilterSetTest(TestCase, ChangeLoggedFilterSetTests):
+    queryset = ResolverZone.objects.all()
+    filterset = ResolverZoneFilterSet
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.house = create_test_device("house")
+        cls.shop = create_test_device("shop")
+        cls.lan = make_zone("lan.example.com")
+        cls.mgmt = make_zone("mgmt.example.com")
+        ResolverZone.objects.bulk_create([
+            ResolverZone(device=cls.house, zone=cls.lan, description="home lan"),
+            ResolverZone(device=cls.house, zone=cls.mgmt),
+            ResolverZone(device=cls.shop, zone=cls.lan),
+        ])
+
+    def test_device_id(self):
+        self.assertEqual(self.filterset({"device_id": [self.house.pk]}, self.queryset).qs.count(), 2)
+        self.assertEqual(self.filterset({"device_id": [self.shop.pk]}, self.queryset).qs.count(), 1)
+
+    def test_device(self):
+        self.assertEqual(self.filterset({"device": ["house"]}, self.queryset).qs.count(), 2)
+        self.assertEqual(self.filterset({"device": ["house", "shop"]}, self.queryset).qs.count(), 3)
+
+    def test_zone_id(self):
+        self.assertEqual(self.filterset({"zone_id": [self.lan.pk]}, self.queryset).qs.count(), 2)
+        self.assertEqual(self.filterset({"zone_id": [self.mgmt.pk]}, self.queryset).qs.count(), 1)
+
+    def test_zone(self):
+        self.assertEqual(self.filterset({"zone": ["lan.example.com"]}, self.queryset).qs.count(), 2)
+        qs = self.filterset({"zone": ["mgmt.example.com"], "device": ["house"]}, self.queryset).qs
+        self.assertEqual([(rz.device, rz.zone) for rz in qs], [(self.house, self.mgmt)])
+
+    def test_description(self):
+        self.assertEqual(self.filterset({"description": ["home lan"]}, self.queryset).qs.count(), 1)
+
+    def test_q(self):
+        self.assertEqual(self.filterset({"q": "mgmt"}, self.queryset).qs.count(), 1)
+        self.assertEqual(self.filterset({"q": "shop"}, self.queryset).qs.count(), 1)
+        self.assertEqual(self.filterset({"q": "home"}, self.queryset).qs.count(), 1)

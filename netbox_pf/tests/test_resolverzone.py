@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""ResolverZone model + UI view tests against a real DB (no mocks): str/url, the reverse accessors,
+one assignment per (device, zone), cascades from both FKs, and the generic object views."""
+from django.db import transaction
+from django.db.utils import IntegrityError
+from django.test import TestCase
+from utilities.testing import ViewTestCases, create_test_device
+
+from netbox_pf.models import ResolverZone
+from netbox_pf.tests.factories import make_zone
+
+
+class ResolverZoneModelTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.device = create_test_device("fw1")
+        cls.lan = make_zone("lan.example.com")
+        cls.mgmt = make_zone("mgmt.example.com")
+
+    def test_create_str_url(self):
+        rz = ResolverZone.objects.create(device=self.device, zone=self.lan)
+        self.assertEqual(str(rz), f"{self.device}: lan.example.com")
+        self.assertIn("/plugins/pf/resolver-zones/", rz.get_absolute_url())
+
+    def test_reverse_accessors(self):
+        ResolverZone.objects.create(device=self.device, zone=self.lan)
+        ResolverZone.objects.create(device=self.device, zone=self.mgmt)
+        self.assertEqual(
+            set(self.device.resolver_zones.values_list("zone__name", flat=True)),
+            {"lan.example.com", "mgmt.example.com"},
+        )
+        self.assertEqual(list(self.lan.pf_resolver_zones.values_list("device__name", flat=True)), ["fw1"])
+
+    def test_unique_device_zone(self):
+        ResolverZone.objects.create(device=self.device, zone=self.lan)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            ResolverZone.objects.create(device=self.device, zone=self.lan)
+
+    def test_same_zone_on_another_device(self):
+        ResolverZone.objects.create(device=self.device, zone=self.lan)
+        other = ResolverZone.objects.create(device=create_test_device("fw2"), zone=self.lan)
+        self.assertEqual(self.lan.pf_resolver_zones.count(), 2)
+        self.assertEqual(other.zone, self.lan)
+
+    def test_zone_delete_cascades(self):
+        zone = make_zone("tmp.example.com")
+        ResolverZone.objects.create(device=self.device, zone=zone)
+        zone.delete()
+        self.assertFalse(ResolverZone.objects.filter(zone__name="tmp.example.com").exists())
+
+    def test_device_delete_cascades(self):
+        device = create_test_device("fw3")
+        ResolverZone.objects.create(device=device, zone=self.lan)
+        device.delete()
+        self.assertFalse(ResolverZone.objects.filter(device__name="fw3").exists())
+
+
+class ResolverZoneViewTest(
+    ViewTestCases.GetObjectViewTestCase,
+    ViewTestCases.GetObjectChangelogViewTestCase,
+    ViewTestCases.CreateObjectViewTestCase,
+    ViewTestCases.EditObjectViewTestCase,
+    ViewTestCases.DeleteObjectViewTestCase,
+    ViewTestCases.ListObjectsViewTestCase,
+    ViewTestCases.BulkDeleteObjectsViewTestCase,
+):
+    model = ResolverZone
+
+    def _get_base_url(self):
+        return "plugins:netbox_pf:resolverzone_{}"
+
+    @classmethod
+    def setUpTestData(cls):
+        device = create_test_device("fw1")
+        zones = [make_zone(f"z{i}.example.com") for i in range(4)]
+        ResolverZone.objects.bulk_create([ResolverZone(device=device, zone=z) for z in zones[:3]])
+        cls.form_data = {"device": device.pk, "zone": zones[3].pk, "description": "new"}

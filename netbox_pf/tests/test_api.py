@@ -2,7 +2,7 @@
 """REST API CRUD tests against a real DB + real API client (no mocks).
 
 Composes the explicit CRUD mixins (not the GraphQL-inclusive APIViewTestCase) for the models
-that ship no GraphQL type; MSSClamp ships one and runs the full APIViewTestCase.
+that ship no GraphQL type; MSSClamp and ResolverZone ship one and run the full APIViewTestCase.
 """
 from typing import ClassVar
 
@@ -10,7 +10,8 @@ from dcim.choices import InterfaceTypeChoices
 from dcim.models import Interface
 from utilities.testing import APIViewTestCases, create_test_device
 
-from netbox_pf.models import Alias, FirewallRule, MSSClamp, NATRule
+from netbox_pf.models import Alias, FirewallRule, MSSClamp, NATRule, ResolverZone
+from netbox_pf.tests.factories import make_zone
 
 
 class _PluginAPI:
@@ -136,3 +137,36 @@ class MSSClampAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
         response = self.client.post(self._get_list_url(), data, format="json", **self.header)
         self.assertHttpStatus(response, 400)
         self.assertIn("interface", response.json())
+
+
+class ResolverZoneAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
+    model = ResolverZone
+    graphql_base_name = "netbox_pf_resolver_zone"
+    brief_fields: ClassVar[list[str]] = ["device", "display", "id", "url", "zone"]
+    bulk_update_data: ClassVar[dict[str, str]] = {"description": "bulk-updated"}
+
+    @classmethod
+    def setUpTestData(cls):
+        device = create_test_device("fw1")
+        zones = [make_zone(f"z{i}.example.com") for i in range(6)]
+        ResolverZone.objects.bulk_create([ResolverZone(device=device, zone=z) for z in zones[:3]])
+        cls.create_data = [
+            {"device": device.pk, "zone": zones[3].pk},
+            {"device": device.pk, "zone": zones[4].pk, "description": "lan"},
+            {"device": device.pk, "zone": zones[5].pk},
+        ]
+
+    def test_pipeline_contract(self):
+        """The Unbound host-override derivation reads device name -> zone names from this list."""
+        self.add_permissions("netbox_pf.view_resolverzone")
+        response = self.client.get(f"{self._get_list_url()}?device=fw1&limit=1000", **self.header)
+        rows = {(r["device"]["name"], r["zone"]["name"]) for r in response.json()["results"]}
+        self.assertEqual(rows, {("fw1", f"z{i}.example.com") for i in range(3)})
+
+    def test_rejects_duplicate_device_zone(self):
+        existing = ResolverZone.objects.first()
+        self.add_permissions("netbox_pf.add_resolverzone")
+        data = {"device": existing.device_id, "zone": existing.zone_id}
+        response = self.client.post(self._get_list_url(), data, format="json", **self.header)
+        self.assertHttpStatus(response, 400)
+        self.assertEqual(ResolverZone.objects.filter(device=existing.device, zone=existing.zone).count(), 1)

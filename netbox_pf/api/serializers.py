@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from dcim.api.serializers import DeviceSerializer, InterfaceSerializer
 from netbox.api.serializers import NetBoxModelSerializer
+from netbox_dns.api.serializers import ZoneSerializer
 from rest_framework import serializers
 from ..models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, MSSClamp, NATRule,
+    ManagementACL, MSSClamp, NATRule, ResolverZone,
 )
 
 
@@ -137,3 +138,17 @@ class MSSClampSerializer(NetBoxModelSerializer):
             "tags", "custom_fields", "created", "last_updated",
         )
         brief_fields = ("id", "url", "display", "device", "interface", "mss")
+
+
+class ResolverZoneSerializer(NetBoxModelSerializer):
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:resolverzone-detail")
+    device = DeviceSerializer(nested=True)
+    zone = ZoneSerializer(nested=True)
+
+    class Meta:
+        model = ResolverZone
+        fields = (
+            "id", "url", "display", "device", "zone", "description",
+            "tags", "custom_fields", "created", "last_updated",
+        )
+        brief_fields = ("id", "url", "display", "device", "zone")

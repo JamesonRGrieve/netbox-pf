@@ -3,6 +3,7 @@ import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 from .models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, MSSClamp, NATRule,
+    ResolverZone,
 )
 
 
@@ -123,3 +124,14 @@ class MSSClampTable(NetBoxTable):
         model = MSSClamp
         fields = ("pk", "id", "device", "interface", "mss", "description", "tags", "created", "last_updated")
         default_columns = ("device", "interface", "mss", "description")
+
+
+class ResolverZoneTable(NetBoxTable):
+    device = tables.Column(linkify=True)
+    zone = tables.Column(linkify=True)
+    tags = columns.TagColumn(url_name="plugins:netbox_pf:resolverzone_list")
+
+    class Meta(NetBoxTable.Meta):
+        model = ResolverZone
+        fields = ("pk", "id", "device", "zone", "description", "tags", "created", "last_updated")
+        default_columns = ("id", "device", "zone", "description")

@@ -2,6 +2,7 @@
 from dcim.models import Device, Interface
 from django import forms
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
+from netbox_dns.models import Zone
 from utilities.forms.fields import (
     DynamicModelChoiceField, DynamicModelMultipleChoiceField, TagFilterField,
 )
@@ -12,6 +13,7 @@ from .choices import (
 )
 from .models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, MSSClamp, NATRule,
+    ResolverZone,
 )
 
 
@@ -194,3 +196,24 @@ class MSSClampFilterForm(NetBoxModelFilterSetForm):
     )
     mss = forms.IntegerField(required=False, label="MSS")
     tag = TagFilterField(MSSClamp)
+
+
+class ResolverZoneForm(NetBoxModelForm):
+    device = DynamicModelChoiceField(queryset=Device.objects.all())
+    zone = DynamicModelChoiceField(queryset=Zone.objects.all())
+
+    fieldsets = (
+        FieldSet("device", "zone", "description", name="Resolver zone"),
+        FieldSet("tags", name="Misc"),
+    )
+
+    class Meta:
+        model = ResolverZone
+        fields = ("device", "zone", "description", "tags")
+
+
+class ResolverZoneFilterForm(NetBoxModelFilterSetForm):
+    model = ResolverZone
+    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
+    zone_id = DynamicModelMultipleChoiceField(queryset=Zone.objects.all(), required=False, label="Zone")
+    tag = TagFilterField(ResolverZone)

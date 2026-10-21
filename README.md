@@ -36,6 +36,10 @@ opnsense module's `firewall_rules` contract reads it back 1:1.
 - **MSSClamp** — `device` + `interface` (one clamp per `dcim.Interface`, which must belong to
   `device`) + `mss` (576–9000): OPNsense's interface `<mss>`, realized as a pf scrub
   max-mss rule. REST `mss-clamps/`, GraphQL `netbox_pf_mss_clamp(_list)`.
+- **ResolverZone** — `device` + `zone` (FK → `netbox_dns.Zone`, unique per device) +
+  `description`: a zone the device's Unbound resolver serves; its host overrides derive from
+  the zone's A/AAAA records. REST `resolver-zones/`, GraphQL `netbox_pf_resolver_zone(_list)`.
+  Replaces the legacy `dns_resolver_zones` device custom field.
 
 All inherit `NetBoxModel` (custom fields, tags, change logging, REST API).
 
@@ -43,6 +47,7 @@ All inherit `NetBoxModel` (custom fields, tags, change logging, REST API).
 
 ```bash
 uv pip install --python /opt/netbox/venv/bin/python netbox-pf   # or: pip install -e .
+# requires netbox-plugin-dns (netbox_dns) installed and in PLUGINS: ResolverZone FKs its Zone
 # add "netbox_pf" to PLUGINS in configuration.py
 python manage.py migrate netbox_pf
 python manage.py collectstatic --no-input

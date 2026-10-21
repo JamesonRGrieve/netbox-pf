@@ -374,3 +374,27 @@ class MSSClamp(NetBoxModel):
         super().clean()
         if self.device_id and self.interface_id and self.interface.device_id != self.device_id:
             raise ValidationError({"interface": f"Interface {self.interface} does not belong to {self.device}."})
+
+
+class ResolverZone(NetBoxModel):
+    """A netbox-dns zone served by a firewall's resolver (Unbound): the pipeline derives the box's
+    host overrides from the A/AAAA records of every zone assigned to the device."""
+
+    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="resolver_zones")
+    zone = models.ForeignKey("netbox_dns.Zone", on_delete=models.CASCADE, related_name="pf_resolver_zones")
+    description = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ("device", "zone")
+        verbose_name = "Resolver zone"
+        constraints = (
+            models.UniqueConstraint(
+                fields=("device", "zone"), name="%(app_label)s_%(class)s_unique_device_zone"
+            ),
+        )
+
+    def __str__(self):
+        return f"{self.device}: {self.zone.name}"
+
+    def get_absolute_url(self):
+        return reverse("plugins:netbox_pf:resolverzone", args=[self.pk])

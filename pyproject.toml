@@ -5,13 +5,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "netbox-pf"
-version = "0.1.0"
+version = "0.1.1"
 description = "Native NetBox source of truth for pf/OPNsense firewall rules and aliases"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "AGPL-3.0-or-later"
 authors = [{ name = "Jameson" }]
 keywords = ["netbox", "netbox-plugin", "pf", "opnsense", "pfsense", "firewall"]
+# ResolverZone.zone is a foreign key into netbox-dns's Zone.
+dependencies = ["netbox-plugin-dns>=1.5.8"]
 # PEP 639: the SPDX `license` expression above is authoritative; a `License ::`
 # classifier alongside it is rejected by setuptools>=77, so it is intentionally omitted.
 classifiers = [
