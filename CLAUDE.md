@@ -120,4 +120,4 @@ module's `firewall_rules` contract reads it back to reconcile the live boxes.
 ---
 
 ## Licensing
-- **AGPL-3.0-or-later** (workspace production-IaC standard). SPDX header in every file.
+- **AGPL-3.0-or-later**, SPDX header in every file (SOP → *Code Quality and Testing*).
