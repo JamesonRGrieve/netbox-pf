@@ -10,7 +10,7 @@ from dcim.choices import InterfaceTypeChoices
 from dcim.models import Interface
 from utilities.testing import APIViewTestCases, create_test_device
 
-from netbox_pf.models import Alias, FirewallRule, MSSClamp, NATRule, ResolverZone
+from netbox_pf.models import Alias, FirewallRule, MSSClamp, NATRule, ResolverBlocklist, ResolverZone
 from netbox_pf.tests.factories import make_zone
 
 
@@ -170,3 +170,52 @@ class ResolverZoneAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
         response = self.client.post(self._get_list_url(), data, format="json", **self.header)
         self.assertHttpStatus(response, 400)
         self.assertEqual(ResolverZone.objects.filter(device=existing.device, zone=existing.zone).count(), 1)
+
+
+class ResolverBlocklistAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
+    model = ResolverBlocklist
+    graphql_base_name = "netbox_pf_resolver_blocklist"
+    brief_fields: ClassVar[list[str]] = ["device", "display", "id", "name", "url"]
+    bulk_update_data: ClassVar[dict[str, str]] = {"description": "bulk-updated"}
+
+    @classmethod
+    def setUpTestData(cls):
+        device = create_test_device("fw1")
+        ResolverBlocklist.objects.bulk_create([
+            ResolverBlocklist(device=device, name=f"L{i}", domains=[f"d{i}.example.org"]) for i in range(3)
+        ])
+        cls.create_data = [
+            {"device": device.pk, "name": "TRACKERS", "domains": ["a.example.org", "b.example.org"]},
+            {"device": device.pk, "name": "TELEGRAM", "domains": ["t.me"], "wildcard": True, "source": "core.telegram.org"},
+            {"device": device.pk, "name": "OTHER", "domains": ["c.example.org"], "description": "x"},
+        ]
+
+    def test_pipeline_contract(self):
+        """The Unbound DNSBL derivation reads device name -> (domains, wildcard) from this list."""
+        self.add_permissions("netbox_pf.view_resolverblocklist")
+        response = self.client.get(f"{self._get_list_url()}?device=fw1&limit=1000", **self.header)
+        rows = {(r["device"]["name"], r["name"], tuple(r["domains"]), r["wildcard"]) for r in response.json()["results"]}
+        self.assertEqual(rows, {("fw1", f"L{i}", (f"d{i}.example.org",), False) for i in range(3)})
+
+    def test_create_dedupes_and_sorts_domains(self):
+        self.add_permissions("netbox_pf.add_resolverblocklist")
+        device = ResolverBlocklist.objects.first().device
+        data = {"device": device.pk, "name": "DUP", "domains": ["b.example.org", "a.example.org", "b.example.org"]}
+        response = self.client.post(self._get_list_url(), data, format="json", **self.header)
+        self.assertHttpStatus(response, 201)
+        self.assertEqual(ResolverBlocklist.objects.get(name="DUP").domains, ["a.example.org", "b.example.org"])
+
+    def test_rejects_invalid_domain(self):
+        self.add_permissions("netbox_pf.add_resolverblocklist")
+        device = ResolverBlocklist.objects.first().device
+        data = {"device": device.pk, "name": "BAD", "domains": ["Not A Domain"]}
+        response = self.client.post(self._get_list_url(), data, format="json", **self.header)
+        self.assertHttpStatus(response, 400)
+        self.assertFalse(ResolverBlocklist.objects.filter(name="BAD").exists())
+
+    def test_rejects_duplicate_device_name(self):
+        existing = ResolverBlocklist.objects.first()
+        self.add_permissions("netbox_pf.add_resolverblocklist")
+        data = {"device": existing.device_id, "name": existing.name, "domains": ["z.example.org"]}
+        response = self.client.post(self._get_list_url(), data, format="json", **self.header)
+        self.assertHttpStatus(response, 400)

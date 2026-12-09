@@ -2,7 +2,7 @@
 import strawberry
 import strawberry_django
 
-from .types import MSSClampType, ResolverZoneType
+from .types import MSSClampType, ResolverBlocklistType, ResolverZoneType
 
 
 @strawberry.type(name="Query")
@@ -15,3 +15,9 @@ class MSSClampQuery:
 class ResolverZoneQuery:
     netbox_pf_resolver_zone: ResolverZoneType = strawberry_django.field()
     netbox_pf_resolver_zone_list: list[ResolverZoneType] = strawberry_django.field()
+
+
+@strawberry.type(name="Query")
+class ResolverBlocklistQuery:
+    netbox_pf_resolver_blocklist: ResolverBlocklistType = strawberry_django.field()
+    netbox_pf_resolver_blocklist_list: list[ResolverBlocklistType] = strawberry_django.field()

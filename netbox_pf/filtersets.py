@@ -7,7 +7,7 @@ from netbox_dns.models import Zone
 from .choices import AliasTypeChoices, EndpointTypeChoices, FirewallActionChoices, NATTypeChoices
 from .models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, MSSClamp, NATRule, ResolverZone,
+    ManagementACL, MSSClamp, NATRule, ResolverBlocklist, ResolverZone,
 )
 
 
@@ -211,4 +211,27 @@ class ResolverZoneFilterSet(NetBoxModelFilterSet):
     def search(self, queryset, name, value):
         return queryset.filter(
             Q(zone__name__icontains=value) | Q(device__name__icontains=value) | Q(description__icontains=value)
+        )
+
+
+class ResolverBlocklistFilterSet(NetBoxModelFilterSet):
+    device_id = django_filters.ModelMultipleChoiceFilter(
+        field_name="device", queryset=Device.objects.all(), label="Device (ID)"
+    )
+    device = django_filters.ModelMultipleChoiceFilter(
+        field_name="device__name", to_field_name="name", queryset=Device.objects.all(), label="Device (name)"
+    )
+    domain = django_filters.CharFilter(field_name="domains", lookup_expr="contains", method="filter_domain", label="Domain")
+
+    class Meta:
+        model = ResolverBlocklist
+        fields = ("id", "name", "wildcard", "source", "description")
+
+    def filter_domain(self, queryset, name, value):
+        return queryset.filter(domains__contains=[value.strip().lower().rstrip(".")])
+
+    def search(self, queryset, name, value):
+        return queryset.filter(
+            Q(name__icontains=value) | Q(device__name__icontains=value) | Q(description__icontains=value)
+            | Q(domains__contains=[value.strip().lower()])
         )

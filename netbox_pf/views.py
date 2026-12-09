@@ -226,3 +226,28 @@ class ResolverZoneDeleteView(generic.ObjectDeleteView):
 class ResolverZoneBulkDeleteView(generic.BulkDeleteView):
     queryset = models.ResolverZone.objects.all()
     table = tables.ResolverZoneTable
+
+
+class ResolverBlocklistView(generic.ObjectView):
+    queryset = models.ResolverBlocklist.objects.all()
+
+
+class ResolverBlocklistListView(generic.ObjectListView):
+    queryset = models.ResolverBlocklist.objects.all()
+    table = tables.ResolverBlocklistTable
+    filterset = filtersets.ResolverBlocklistFilterSet
+    filterset_form = forms.ResolverBlocklistFilterForm
+
+
+class ResolverBlocklistEditView(generic.ObjectEditView):
+    queryset = models.ResolverBlocklist.objects.all()
+    form = forms.ResolverBlocklistForm
+
+
+class ResolverBlocklistDeleteView(generic.ObjectDeleteView):
+    queryset = models.ResolverBlocklist.objects.all()
+
+
+class ResolverBlocklistBulkDeleteView(generic.BulkDeleteView):
+    queryset = models.ResolverBlocklist.objects.all()
+    table = tables.ResolverBlocklistTable

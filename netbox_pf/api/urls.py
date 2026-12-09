@@ -15,5 +15,6 @@ router.register("gateway-group-members", views.GatewayGroupMemberViewSet)
 router.register("management-acls", views.ManagementACLViewSet)
 router.register("mss-clamps", views.MSSClampViewSet)
 router.register("resolver-zones", views.ResolverZoneViewSet)
+router.register("resolver-blocklists", views.ResolverBlocklistViewSet)
 
 urlpatterns = router.urls

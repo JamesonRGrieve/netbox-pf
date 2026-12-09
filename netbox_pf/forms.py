@@ -13,7 +13,7 @@ from .choices import (
 )
 from .models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, MSSClamp, NATRule,
-    ResolverZone,
+    ResolverBlocklist, ResolverZone,
 )
 
 
@@ -217,3 +217,23 @@ class ResolverZoneFilterForm(NetBoxModelFilterSetForm):
     device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
     zone_id = DynamicModelMultipleChoiceField(queryset=Zone.objects.all(), required=False, label="Zone")
     tag = TagFilterField(ResolverZone)
+
+
+class ResolverBlocklistForm(NetBoxModelForm):
+    device = DynamicModelChoiceField(queryset=Device.objects.all())
+
+    fieldsets = (
+        FieldSet("device", "name", "domains", "wildcard", "source", "description", name="Resolver blocklist"),
+        FieldSet("tags", name="Misc"),
+    )
+
+    class Meta:
+        model = ResolverBlocklist
+        fields = ("device", "name", "domains", "wildcard", "source", "description", "tags")
+
+
+class ResolverBlocklistFilterForm(NetBoxModelFilterSetForm):
+    model = ResolverBlocklist
+    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
+    wildcard = forms.NullBooleanField(required=False)
+    tag = TagFilterField(ResolverBlocklist)
