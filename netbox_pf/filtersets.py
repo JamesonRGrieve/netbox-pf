@@ -4,10 +4,12 @@ from dcim.models import Device, Interface
 from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
 from netbox_dns.models import Zone
-from .choices import AliasTypeChoices, EndpointTypeChoices, FirewallActionChoices, NATTypeChoices
+from .choices import (
+    AliasTypeChoices, EndpointTypeChoices, FirewallActionChoices, NATTypeChoices, OutboundNATModeChoices,
+)
 from .models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, MSSClamp, NATRule, ResolverZone,
+    ManagementACL, MSSClamp, NATRule, NATSettings, ResolverZone,
 )
 
 
@@ -212,3 +214,20 @@ class ResolverZoneFilterSet(NetBoxModelFilterSet):
         return queryset.filter(
             Q(zone__name__icontains=value) | Q(device__name__icontains=value) | Q(description__icontains=value)
         )
+
+
+class NATSettingsFilterSet(NetBoxModelFilterSet):
+    device_id = django_filters.ModelMultipleChoiceFilter(
+        field_name="device", queryset=Device.objects.all(), label="Device (ID)"
+    )
+    device = django_filters.ModelMultipleChoiceFilter(
+        field_name="device__name", to_field_name="name", queryset=Device.objects.all(), label="Device (name)"
+    )
+    outbound_mode = django_filters.MultipleChoiceFilter(choices=OutboundNATModeChoices)
+
+    class Meta:
+        model = NATSettings
+        fields = ("id", "description")
+
+    def search(self, queryset, name, value):
+        return queryset.filter(Q(device__name__icontains=value) | Q(description__icontains=value))

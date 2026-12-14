@@ -69,7 +69,7 @@ module's `firewall_rules` contract reads it back to reconcile the live boxes.
 | `api/serializers.py`, `api/views.py`, `api/urls.py` | REST API (`NetBoxModelViewSet`) — the contract `ansible-tofu` reads |
 | `filtersets.py` | `NetBoxModelFilterSet` per model (drives API + UI filtering) |
 | `tables.py`, `forms.py`, `navigation.py`, `views.py`, `urls.py`, `templates/` | UI layer |
-| `graphql/` | GraphQL types — `MSSClampType`, `ResolverZoneType` (`schema` list in `graphql/__init__.py`); a type whose `str()` reads FKs must declare them on `display` (`select_related`) or the optimizer leaves them unloaded |
+| `graphql/` | GraphQL types — `MSSClampType`, `ResolverZoneType`, `NATSettingsType` (`schema` list in `graphql/__init__.py`); a type whose `str()` reads FKs must declare them on `display` (`select_related`) or the optimizer leaves them unloaded |
 
 ### Model — the pf SoT (lossless by construction)
 - **`Alias`**: `name`, `type` (host/network/port/url/urljson/geoip/mac/external),
@@ -92,6 +92,11 @@ module's `firewall_rules` contract reads it back to reconcile the live boxes.
   from that zone's A/AAAA records. Replaces the legacy `dns_resolver_zones` device custom field.
   Makes **netbox-plugin-dns a hard dependency**: migrations depend on `netbox_dns` `0031` (the
   latest migration of prod's pinned 1.5.8); tests build zones via `tests/factories.make_zone`.
+- **`NATSettings`**: `device` OneToOne (`related_name="pf_nat_settings"`) + `outbound_mode`
+  (`OutboundNATModeChoices`: automatic/hybrid/advanced/disabled; blank = leave the box's mode unmanaged)
+  + `description`. OPNsense `config.xml` `nat/outbound/mode`. Replaces the legacy `pf_outbound_nat_mode`
+  device custom field (N1, card 593). The device resolver (zones, blocklists, DNSBL) belongs to
+  netbox-system-services (N5); pf's `ResolverZone` stays only until its readers move there.
 
 ---
 

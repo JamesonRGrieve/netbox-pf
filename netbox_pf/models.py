@@ -8,6 +8,7 @@ from netbox.models import NetBoxModel
 from .choices import (
     AliasTypeChoices, DirectionChoices, EndpointTypeChoices,
     FirewallActionChoices, GatewayTriggerChoices, IPProtocolChoices, NATTypeChoices,
+    OutboundNATModeChoices,
 )
 
 
@@ -398,3 +399,29 @@ class ResolverZone(NetBoxModel):
 
     def get_absolute_url(self):
         return reverse("plugins:netbox_pf:resolverzone", args=[self.pk])
+
+
+class NATSettings(NetBoxModel):
+    """A firewall's device-wide NAT settings. `outbound_mode` is OPNsense's outbound (source) NAT mode; blank leaves
+    the box's live mode unmanaged. Typed home of the retired `pf_outbound_nat_mode` device custom field."""
+
+    device = models.OneToOneField("dcim.Device", on_delete=models.CASCADE, related_name="pf_nat_settings")
+    outbound_mode = models.CharField(
+        max_length=16, choices=OutboundNATModeChoices, blank=True,
+        help_text="Outbound NAT mode. Blank = leave the box's mode untouched.",
+    )
+    description = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ("device",)
+        verbose_name = "NAT settings"
+        verbose_name_plural = "NAT settings"
+
+    def __str__(self):
+        return f"{self.device}: NAT settings"
+
+    def get_absolute_url(self):
+        return reverse("plugins:netbox_pf:natsettings", args=[self.pk])
+
+    def get_outbound_mode_color(self):
+        return OutboundNATModeChoices.colors.get(self.outbound_mode)

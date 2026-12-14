@@ -85,4 +85,13 @@ urlpatterns = [
     path("resolver-zones/<int:pk>/delete/", views.ResolverZoneDeleteView.as_view(), name="resolverzone_delete"),
     path("resolver-zones/<int:pk>/changelog/", ObjectChangeLogView.as_view(), name="resolverzone_changelog", kwargs={"model": models.ResolverZone}),
     path("resolver-zones/<int:pk>/journal/", ObjectJournalView.as_view(), name="resolverzone_journal", kwargs={"model": models.ResolverZone}),
+    # NAT settings
+    path("nat-settings/", views.NATSettingsListView.as_view(), name="natsettings_list"),
+    path("nat-settings/add/", views.NATSettingsEditView.as_view(), name="natsettings_add"),
+    path("nat-settings/delete/", views.NATSettingsBulkDeleteView.as_view(), name="natsettings_bulk_delete"),
+    path("nat-settings/<int:pk>/", views.NATSettingsView.as_view(), name="natsettings"),
+    path("nat-settings/<int:pk>/edit/", views.NATSettingsEditView.as_view(), name="natsettings_edit"),
+    path("nat-settings/<int:pk>/delete/", views.NATSettingsDeleteView.as_view(), name="natsettings_delete"),
+    path("nat-settings/<int:pk>/changelog/", ObjectChangeLogView.as_view(), name="natsettings_changelog", kwargs={"model": models.NATSettings}),
+    path("nat-settings/<int:pk>/journal/", ObjectJournalView.as_view(), name="natsettings_journal", kwargs={"model": models.NATSettings}),
 ]

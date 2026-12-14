@@ -27,6 +27,11 @@ _mss_clamps = PluginMenuItem(
     link_text="MSS Clamps",
     buttons=[PluginMenuButton("plugins:netbox_pf:mssclamp_add", "Add", "mdi mdi-plus-thick")],
 )
+_nat_settings = PluginMenuItem(
+    link="plugins:netbox_pf:natsettings_list",
+    link_text="NAT Settings",
+    buttons=[PluginMenuButton("plugins:netbox_pf:natsettings_add", "Add", "mdi mdi-plus-thick")],
+)
 _resolver_zones = PluginMenuItem(
     link="plugins:netbox_pf:resolverzone_list",
     link_text="Resolver Zones",
@@ -52,7 +57,7 @@ _gw_members = PluginMenuItem(
 menu = PluginMenu(
     label="Firewall (pf)",
     groups=(
-        ("pf", (_rules, _nat, _aliases, _categories, _mss_clamps)),
+        ("pf", (_rules, _nat, _nat_settings, _aliases, _categories, _mss_clamps)),
         ("Resolver", (_resolver_zones,)),
         ("Routing", (_gateways, _gw_groups, _gw_members)),
     ),

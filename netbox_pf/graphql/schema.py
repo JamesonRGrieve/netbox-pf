@@ -2,7 +2,7 @@
 import strawberry
 import strawberry_django
 
-from .types import MSSClampType, ResolverZoneType
+from .types import MSSClampType, NATSettingsType, ResolverZoneType
 
 
 @strawberry.type(name="Query")
@@ -15,3 +15,9 @@ class MSSClampQuery:
 class ResolverZoneQuery:
     netbox_pf_resolver_zone: ResolverZoneType = strawberry_django.field()
     netbox_pf_resolver_zone_list: list[ResolverZoneType] = strawberry_django.field()
+
+
+@strawberry.type(name="Query")
+class NATSettingsQuery:
+    netbox_pf_nat_settings: NATSettingsType = strawberry_django.field()
+    netbox_pf_nat_settings_list: list[NATSettingsType] = strawberry_django.field()

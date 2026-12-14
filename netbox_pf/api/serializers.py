@@ -5,7 +5,7 @@ from netbox_dns.api.serializers import ZoneSerializer
 from rest_framework import serializers
 from ..models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, MSSClamp, NATRule, ResolverZone,
+    ManagementACL, MSSClamp, NATRule, NATSettings, ResolverZone,
 )
 
 
@@ -152,3 +152,13 @@ class ResolverZoneSerializer(NetBoxModelSerializer):
             "tags", "custom_fields", "created", "last_updated",
         )
         brief_fields = ("id", "url", "display", "device", "zone")
+
+
+class NATSettingsSerializer(NetBoxModelSerializer):
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:natsettings-detail")
+    device = DeviceSerializer(nested=True)
+
+    class Meta:
+        model = NATSettings
+        fields = ("id", "url", "display", "device", "outbound_mode", "description", "tags", "custom_fields", "created", "last_updated")
+        brief_fields = ("id", "url", "display", "device", "outbound_mode")

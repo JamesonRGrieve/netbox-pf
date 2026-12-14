@@ -9,11 +9,11 @@ from utilities.forms.fields import (
 from utilities.forms.rendering import FieldSet
 from .choices import (
     AliasTypeChoices, DirectionChoices, FirewallActionChoices, GatewayTriggerChoices,
-    IPProtocolChoices, NATTypeChoices,
+    IPProtocolChoices, NATTypeChoices, OutboundNATModeChoices,
 )
 from .models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, MSSClamp, NATRule,
-    ResolverZone,
+    NATSettings, ResolverZone,
 )
 
 
@@ -217,3 +217,23 @@ class ResolverZoneFilterForm(NetBoxModelFilterSetForm):
     device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
     zone_id = DynamicModelMultipleChoiceField(queryset=Zone.objects.all(), required=False, label="Zone")
     tag = TagFilterField(ResolverZone)
+
+
+class NATSettingsForm(NetBoxModelForm):
+    device = DynamicModelChoiceField(queryset=Device.objects.all())
+
+    fieldsets = (
+        FieldSet("device", "outbound_mode", "description", name="NAT settings"),
+        FieldSet("tags", name="Misc"),
+    )
+
+    class Meta:
+        model = NATSettings
+        fields = ("device", "outbound_mode", "description", "tags")
+
+
+class NATSettingsFilterForm(NetBoxModelFilterSetForm):
+    model = NATSettings
+    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
+    outbound_mode = forms.MultipleChoiceField(choices=OutboundNATModeChoices, required=False)
+    tag = TagFilterField(NATSettings)

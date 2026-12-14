@@ -87,3 +87,17 @@ class GatewayTriggerChoices(ChoiceSet):
         (DOWNLATENCY, "High latency"),
         (DOWNLOSSLATENCY, "Packet loss or high latency"),
     ]
+
+
+class OutboundNATModeChoices(ChoiceSet):
+    """OPNsense outbound (source) NAT mode: config.xml nat/outbound/mode."""
+    AUTOMATIC = "automatic"
+    HYBRID = "hybrid"
+    ADVANCED = "advanced"
+    DISABLED = "disabled"
+    CHOICES = [
+        (AUTOMATIC, "Automatic", "green"),
+        (HYBRID, "Hybrid", "blue"),
+        (ADVANCED, "Advanced (manual)", "purple"),
+        (DISABLED, "Disabled", "gray"),
+    ]

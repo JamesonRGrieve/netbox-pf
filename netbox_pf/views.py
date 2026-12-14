@@ -226,3 +226,28 @@ class ResolverZoneDeleteView(generic.ObjectDeleteView):
 class ResolverZoneBulkDeleteView(generic.BulkDeleteView):
     queryset = models.ResolverZone.objects.all()
     table = tables.ResolverZoneTable
+
+
+class NATSettingsView(generic.ObjectView):
+    queryset = models.NATSettings.objects.all()
+
+
+class NATSettingsListView(generic.ObjectListView):
+    queryset = models.NATSettings.objects.all()
+    table = tables.NATSettingsTable
+    filterset = filtersets.NATSettingsFilterSet
+    filterset_form = forms.NATSettingsFilterForm
+
+
+class NATSettingsEditView(generic.ObjectEditView):
+    queryset = models.NATSettings.objects.all()
+    form = forms.NATSettingsForm
+
+
+class NATSettingsDeleteView(generic.ObjectDeleteView):
+    queryset = models.NATSettings.objects.all()
+
+
+class NATSettingsBulkDeleteView(generic.BulkDeleteView):
+    queryset = models.NATSettings.objects.all()
+    table = tables.NATSettingsTable

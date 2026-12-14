@@ -3,7 +3,7 @@ import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 from .models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, MSSClamp, NATRule,
-    ResolverZone,
+    NATSettings, ResolverZone,
 )
 
 
@@ -135,3 +135,14 @@ class ResolverZoneTable(NetBoxTable):
         model = ResolverZone
         fields = ("pk", "id", "device", "zone", "description", "tags", "created", "last_updated")
         default_columns = ("id", "device", "zone", "description")
+
+
+class NATSettingsTable(NetBoxTable):
+    device = tables.Column(linkify=True)
+    outbound_mode = columns.ChoiceFieldColumn()
+    tags = columns.TagColumn(url_name="plugins:netbox_pf:natsettings_list")
+
+    class Meta(NetBoxTable.Meta):
+        model = NATSettings
+        fields = ("pk", "id", "device", "outbound_mode", "description", "tags", "created", "last_updated")
+        default_columns = ("id", "device", "outbound_mode", "description")
