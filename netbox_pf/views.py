@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.views import generic
 from . import filtersets, forms, models, tables
+from .detail import GenericDetailView
 
 
-class AliasView(generic.ObjectView):
+class AliasView(GenericDetailView):
     queryset = models.Alias.objects.all()
 
 
@@ -28,7 +29,7 @@ class AliasBulkDeleteView(generic.BulkDeleteView):
     table = tables.AliasTable
 
 
-class FirewallRuleView(generic.ObjectView):
+class FirewallRuleView(GenericDetailView):
     queryset = models.FirewallRule.objects.all()
 
 
@@ -53,7 +54,7 @@ class FirewallRuleBulkDeleteView(generic.BulkDeleteView):
     table = tables.FirewallRuleTable
 
 
-class NATRuleView(generic.ObjectView):
+class NATRuleView(GenericDetailView):
     queryset = models.NATRule.objects.all()
 
 
@@ -78,7 +79,7 @@ class NATRuleBulkDeleteView(generic.BulkDeleteView):
     table = tables.NATRuleTable
 
 
-class FirewallCategoryView(generic.ObjectView):
+class FirewallCategoryView(GenericDetailView):
     queryset = models.FirewallCategory.objects.all()
 
 
@@ -103,7 +104,7 @@ class FirewallCategoryBulkDeleteView(generic.BulkDeleteView):
     table = tables.FirewallCategoryTable
 
 
-class GatewayView(generic.ObjectView):
+class GatewayView(GenericDetailView):
     queryset = models.Gateway.objects.all()
 
 
@@ -128,7 +129,7 @@ class GatewayBulkDeleteView(generic.BulkDeleteView):
     table = tables.GatewayTable
 
 
-class GatewayGroupView(generic.ObjectView):
+class GatewayGroupView(GenericDetailView):
     queryset = models.GatewayGroup.objects.all()
 
 
@@ -153,7 +154,7 @@ class GatewayGroupBulkDeleteView(generic.BulkDeleteView):
     table = tables.GatewayGroupTable
 
 
-class GatewayGroupMemberView(generic.ObjectView):
+class GatewayGroupMemberView(GenericDetailView):
     queryset = models.GatewayGroupMember.objects.all()
 
 
@@ -178,7 +179,7 @@ class GatewayGroupMemberBulkDeleteView(generic.BulkDeleteView):
     table = tables.GatewayGroupMemberTable
 
 
-class MSSClampView(generic.ObjectView):
+class MSSClampView(GenericDetailView):
     queryset = models.MSSClamp.objects.all()
 
 
@@ -203,7 +204,7 @@ class MSSClampBulkDeleteView(generic.BulkDeleteView):
     table = tables.MSSClampTable
 
 
-class ResolverZoneView(generic.ObjectView):
+class ResolverZoneView(GenericDetailView):
     queryset = models.ResolverZone.objects.all()
 
 
@@ -228,7 +229,7 @@ class ResolverZoneBulkDeleteView(generic.BulkDeleteView):
     table = tables.ResolverZoneTable
 
 
-class NATSettingsView(generic.ObjectView):
+class NATSettingsView(GenericDetailView):
     queryset = models.NATSettings.objects.all()
 
 
