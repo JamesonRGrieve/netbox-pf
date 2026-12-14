@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Native pf/OPNsense firewall model. Each pf field is a real column → zero-loss SoT."""
-from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
@@ -400,42 +398,3 @@ class ResolverZone(NetBoxModel):
 
     def get_absolute_url(self):
         return reverse("plugins:netbox_pf:resolverzone", args=[self.pk])
-
-
-# A DNS name as Unbound's DNSBL takes it: lower-case labels of letters, digits, "-" and "_", no trailing dot.
-validate_domain = RegexValidator(
-    r"^(?=.{1,253}$)[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?(\.[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)*$",
-    "Enter a lower-case domain name without a trailing dot.",
-)
-
-
-class ResolverBlocklist(NetBoxModel):
-    """A named list of domains a firewall's resolver (Unbound) refuses. The pipeline merges every list on the
-    device into Unbound's DNSBL: exact names into `blocklists`, a `wildcard` list (each name and all of its
-    subdomains) into `wildcards`."""
-
-    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="resolver_blocklists")
-    name = models.CharField(max_length=100)
-    domains = ArrayField(models.CharField(max_length=253, validators=[validate_domain]))
-    wildcard = models.BooleanField(default=False)
-    source = models.CharField(max_length=200, blank=True)  # where the domains came from (a published list, an operator decision)
-    description = models.CharField(max_length=200, blank=True)
-
-    class Meta:
-        ordering = ("device", "name")
-        verbose_name = "Resolver blocklist"
-        constraints = (
-            models.UniqueConstraint(fields=("device", "name"), name="%(app_label)s_%(class)s_unique_device_name"),
-        )
-
-    def __str__(self):
-        return f"{self.device}: {self.name}"
-
-    def get_absolute_url(self):
-        return reverse("plugins:netbox_pf:resolverblocklist", args=[self.pk])
-
-    def clean(self):
-        super().clean()
-        self.domains = sorted({d.strip().lower().rstrip(".") for d in self.domains or () if d.strip()})
-        if not self.domains:
-            raise ValidationError({"domains": "A blocklist needs at least one domain."})

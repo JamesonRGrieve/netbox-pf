@@ -3,12 +3,12 @@ from netbox.api.viewsets import NetBoxModelViewSet
 from .. import filtersets
 from ..models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, MSSClamp, NATRule, ResolverBlocklist, ResolverZone,
+    ManagementACL, MSSClamp, NATRule, ResolverZone,
 )
 from .serializers import (
     AliasSerializer, FirewallCategorySerializer, FirewallRuleSerializer,
     GatewayGroupMemberSerializer, GatewayGroupSerializer, GatewaySerializer,
-    ManagementACLSerializer, MSSClampSerializer, NATRuleSerializer, ResolverBlocklistSerializer, ResolverZoneSerializer,
+    ManagementACLSerializer, MSSClampSerializer, NATRuleSerializer, ResolverZoneSerializer,
 )
 
 
@@ -72,9 +72,3 @@ class ResolverZoneViewSet(NetBoxModelViewSet):
     queryset = ResolverZone.objects.prefetch_related("device", "zone", "tags")
     serializer_class = ResolverZoneSerializer
     filterset_class = filtersets.ResolverZoneFilterSet
-
-
-class ResolverBlocklistViewSet(NetBoxModelViewSet):
-    queryset = ResolverBlocklist.objects.prefetch_related("device", "tags")
-    serializer_class = ResolverBlocklistSerializer
-    filterset_class = filtersets.ResolverBlocklistFilterSet

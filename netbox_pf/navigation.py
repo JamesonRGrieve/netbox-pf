@@ -27,11 +27,6 @@ _mss_clamps = PluginMenuItem(
     link_text="MSS Clamps",
     buttons=[PluginMenuButton("plugins:netbox_pf:mssclamp_add", "Add", "mdi mdi-plus-thick")],
 )
-_resolver_blocklists = PluginMenuItem(
-    link="plugins:netbox_pf:resolverblocklist_list",
-    link_text="Resolver Blocklists",
-    buttons=[PluginMenuButton("plugins:netbox_pf:resolverblocklist_add", "Add", "mdi mdi-plus-thick")],
-)
 _resolver_zones = PluginMenuItem(
     link="plugins:netbox_pf:resolverzone_list",
     link_text="Resolver Zones",
@@ -58,7 +53,7 @@ menu = PluginMenu(
     label="Firewall (pf)",
     groups=(
         ("pf", (_rules, _nat, _aliases, _categories, _mss_clamps)),
-        ("Resolver", (_resolver_zones, _resolver_blocklists)),
+        ("Resolver", (_resolver_zones,)),
         ("Routing", (_gateways, _gw_groups, _gw_members)),
     ),
     icon_class="mdi mdi-firewall",

@@ -1,4 +1,4 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from .schema import MSSClampQuery, ResolverBlocklistQuery, ResolverZoneQuery
+from .schema import MSSClampQuery, ResolverZoneQuery
 
-schema = [MSSClampQuery, ResolverZoneQuery, ResolverBlocklistQuery]
+schema = [MSSClampQuery, ResolverZoneQuery]

@@ -5,7 +5,7 @@ from netbox_dns.api.serializers import ZoneSerializer
 from rest_framework import serializers
 from ..models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, MSSClamp, NATRule, ResolverBlocklist, ResolverZone,
+    ManagementACL, MSSClamp, NATRule, ResolverZone,
 )
 
 
@@ -152,22 +152,3 @@ class ResolverZoneSerializer(NetBoxModelSerializer):
             "tags", "custom_fields", "created", "last_updated",
         )
         brief_fields = ("id", "url", "display", "device", "zone")
-
-
-class ResolverBlocklistSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:resolverblocklist-detail")
-    device = DeviceSerializer(nested=True)
-
-    class Meta:
-        model = ResolverBlocklist
-        fields = (
-            "id", "url", "display", "device", "name", "domains", "wildcard", "source", "description",
-            "tags", "custom_fields", "created", "last_updated",
-        )
-        brief_fields = ("id", "url", "display", "device", "name")
-
-    def validate(self, data):
-        data = super().validate(data)
-        if "domains" in data:
-            data["domains"] = sorted({d.strip().lower().rstrip(".") for d in data["domains"] if d.strip()})
-        return data

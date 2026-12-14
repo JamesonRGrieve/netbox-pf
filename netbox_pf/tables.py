@@ -3,7 +3,7 @@ import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 from .models import (
     Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, MSSClamp, NATRule,
-    ResolverBlocklist, ResolverZone,
+    ResolverZone,
 )
 
 
@@ -135,19 +135,3 @@ class ResolverZoneTable(NetBoxTable):
         model = ResolverZone
         fields = ("pk", "id", "device", "zone", "description", "tags", "created", "last_updated")
         default_columns = ("id", "device", "zone", "description")
-
-
-class ResolverBlocklistTable(NetBoxTable):
-    device = tables.Column(linkify=True)
-    name = tables.Column(linkify=True)
-    domain_count = tables.Column(accessor="domains", verbose_name="Domains", orderable=False)
-    wildcard = columns.BooleanColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_pf:resolverblocklist_list")
-
-    class Meta(NetBoxTable.Meta):
-        model = ResolverBlocklist
-        fields = ("pk", "id", "device", "name", "domain_count", "wildcard", "source", "description", "tags", "created", "last_updated")
-        default_columns = ("id", "device", "name", "domain_count", "wildcard", "description")
-
-    def render_domain_count(self, value):
-        return len(value)

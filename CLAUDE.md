@@ -64,12 +64,12 @@ module's `firewall_rules` contract reads it back to reconcile the live boxes.
 |------|----------------|
 | `__init__.py` | `PluginConfig` — name `netbox_pf`, `base_url='pf'`, min/max NetBox version |
 | `choices.py` | `ChoiceSet`s: action, direction, ipprotocol, endpoint-type, alias-type |
-| `models.py` | `Alias`, `FirewallRule`, `MSSClamp`, `ResolverZone`, `ResolverBlocklist`, … — the native pf schema (see §Model) |
+| `models.py` | `Alias`, `FirewallRule`, `MSSClamp`, `ResolverZone`, … — the native pf schema (see §Model) |
 | `migrations/` | schema migrations — regenerate with `makemigrations netbox_pf` against the target NetBox; never hand-edit generated state |
 | `api/serializers.py`, `api/views.py`, `api/urls.py` | REST API (`NetBoxModelViewSet`) — the contract `ansible-tofu` reads |
 | `filtersets.py` | `NetBoxModelFilterSet` per model (drives API + UI filtering) |
 | `tables.py`, `forms.py`, `navigation.py`, `views.py`, `urls.py`, `templates/` | UI layer |
-| `graphql/` | GraphQL types — `MSSClampType`, `ResolverZoneType`, `ResolverBlocklistType` (`schema` list in `graphql/__init__.py`); a type whose `str()` reads FKs must declare them on `display` (`select_related`) or the optimizer leaves them unloaded |
+| `graphql/` | GraphQL types — `MSSClampType`, `ResolverZoneType` (`schema` list in `graphql/__init__.py`); a type whose `str()` reads FKs must declare them on `display` (`select_related`) or the optimizer leaves them unloaded |
 
 ### Model — the pf SoT (lossless by construction)
 - **`Alias`**: `name`, `type` (host/network/port/url/urljson/geoip/mac/external),
@@ -92,13 +92,6 @@ module's `firewall_rules` contract reads it back to reconcile the live boxes.
   from that zone's A/AAAA records. Replaces the legacy `dns_resolver_zones` device custom field.
   Makes **netbox-plugin-dns a hard dependency**: migrations depend on `netbox_dns` `0031` (the
   latest migration of prod's pinned 1.5.8); tests build zones via `tests/factories.make_zone`.
-- **`ResolverBlocklist`**: `device` FK (`related_name="resolver_blocklists"`) + `name` + `domains`
-  (`ArrayField` of lower-case DNS names, `validate_domain`; `clean()` and the serializer dedupe + sort)
-  + `wildcard` + `source` (where the list came from) + `description`; `UniqueConstraint(device, name)`.
-  Names the device's Unbound refuses: the pipeline merges every list on the device into the DNSBL,
-  exact names into `blocklists`, `wildcard` lists (name + all subdomains) into `wildcards`. The typed
-  home for DNS blocks (tracker and Telegram bans, 2026-11-04); the `unbound_dnsbl_*` device custom
-  fields remain only for feed selection and are debt.
 
 ---
 

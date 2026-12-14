@@ -85,13 +85,4 @@ urlpatterns = [
     path("resolver-zones/<int:pk>/delete/", views.ResolverZoneDeleteView.as_view(), name="resolverzone_delete"),
     path("resolver-zones/<int:pk>/changelog/", ObjectChangeLogView.as_view(), name="resolverzone_changelog", kwargs={"model": models.ResolverZone}),
     path("resolver-zones/<int:pk>/journal/", ObjectJournalView.as_view(), name="resolverzone_journal", kwargs={"model": models.ResolverZone}),
-    # Resolver blocklists
-    path("resolver-blocklists/", views.ResolverBlocklistListView.as_view(), name="resolverblocklist_list"),
-    path("resolver-blocklists/add/", views.ResolverBlocklistEditView.as_view(), name="resolverblocklist_add"),
-    path("resolver-blocklists/delete/", views.ResolverBlocklistBulkDeleteView.as_view(), name="resolverblocklist_bulk_delete"),
-    path("resolver-blocklists/<int:pk>/", views.ResolverBlocklistView.as_view(), name="resolverblocklist"),
-    path("resolver-blocklists/<int:pk>/edit/", views.ResolverBlocklistEditView.as_view(), name="resolverblocklist_edit"),
-    path("resolver-blocklists/<int:pk>/delete/", views.ResolverBlocklistDeleteView.as_view(), name="resolverblocklist_delete"),
-    path("resolver-blocklists/<int:pk>/changelog/", ObjectChangeLogView.as_view(), name="resolverblocklist_changelog", kwargs={"model": models.ResolverBlocklist}),
-    path("resolver-blocklists/<int:pk>/journal/", ObjectJournalView.as_view(), name="resolverblocklist_journal", kwargs={"model": models.ResolverBlocklist}),
 ]

@@ -16,10 +16,9 @@ from netbox_pf.filtersets import (
     FirewallRuleFilterSet,
     MSSClampFilterSet,
     NATRuleFilterSet,
-    ResolverBlocklistFilterSet,
     ResolverZoneFilterSet,
 )
-from netbox_pf.models import Alias, FirewallRule, MSSClamp, NATRule, ResolverBlocklist, ResolverZone
+from netbox_pf.models import Alias, FirewallRule, MSSClamp, NATRule, ResolverZone
 from netbox_pf.tests.factories import make_zone
 
 
@@ -186,46 +185,3 @@ class ResolverZoneFilterSetTest(TestCase, ChangeLoggedFilterSetTests):
         self.assertEqual(self.filterset({"q": "mgmt"}, self.queryset).qs.count(), 1)
         self.assertEqual(self.filterset({"q": "shop"}, self.queryset).qs.count(), 1)
         self.assertEqual(self.filterset({"q": "home"}, self.queryset).qs.count(), 1)
-
-
-class ResolverBlocklistFilterSetTest(TestCase, ChangeLoggedFilterSetTests):
-    queryset = ResolverBlocklist.objects.all()
-    filterset = ResolverBlocklistFilterSet
-    ignore_fields = ("domains",)
-
-    @classmethod
-    def setUpTestData(cls):
-        cls.house = create_test_device("house")
-        cls.shop = create_test_device("shop")
-        ResolverBlocklist.objects.bulk_create([
-            ResolverBlocklist(device=cls.house, name="TRACKERS", domains=["a.tracker.org", "b.tracker.org"], description="torrent"),
-            ResolverBlocklist(device=cls.house, name="TELEGRAM", domains=["t.me", "telegram.org"], wildcard=True, source="core.telegram.org"),
-            ResolverBlocklist(device=cls.shop, name="TRACKERS", domains=["a.tracker.org"]),
-        ])
-
-    def test_device_id(self):
-        self.assertEqual(self.filterset({"device_id": [self.house.pk]}, self.queryset).qs.count(), 2)
-
-    def test_device(self):
-        self.assertEqual(self.filterset({"device": ["shop"]}, self.queryset).qs.count(), 1)
-
-    def test_name(self):
-        self.assertEqual(self.filterset({"name": ["TRACKERS"]}, self.queryset).qs.count(), 2)
-
-    def test_wildcard(self):
-        self.assertEqual(self.filterset({"wildcard": True}, self.queryset).qs.count(), 1)
-
-    def test_domain(self):
-        self.assertEqual(self.filterset({"domain": "a.tracker.org"}, self.queryset).qs.count(), 2)
-        self.assertEqual(self.filterset({"domain": "T.ME."}, self.queryset).qs.count(), 1)
-
-    def test_description(self):
-        self.assertEqual(self.filterset({"description": ["torrent"]}, self.queryset).qs.count(), 1)
-
-    def test_source(self):
-        self.assertEqual(self.filterset({"source": ["core.telegram.org"]}, self.queryset).qs.count(), 1)
-
-    def test_q(self):
-        self.assertEqual(self.filterset({"q": "TELE"}, self.queryset).qs.count(), 1)
-        self.assertEqual(self.filterset({"q": "shop"}, self.queryset).qs.count(), 1)
-        self.assertEqual(self.filterset({"q": "telegram.org"}, self.queryset).qs.count(), 1)

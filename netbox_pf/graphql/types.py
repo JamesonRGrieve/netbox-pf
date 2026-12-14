@@ -5,14 +5,14 @@ import strawberry
 import strawberry_django
 from netbox.graphql.types import NetBoxObjectType
 
-from ..models import MSSClamp, ResolverBlocklist, ResolverZone
-from .filters import MSSClampFilter, ResolverBlocklistFilter, ResolverZoneFilter
+from ..models import MSSClamp, ResolverZone
+from .filters import MSSClampFilter, ResolverZoneFilter
 
 if TYPE_CHECKING:
     from dcim.graphql.types import DeviceType, InterfaceType
     from netbox_dns.graphql.types import NetBoxDNSZoneType
 
-__all__ = ("MSSClampType", "ResolverBlocklistType", "ResolverZoneType")
+__all__ = ("MSSClampType", "ResolverZoneType")
 
 
 @strawberry_django.type(MSSClamp, fields="__all__", filters=MSSClampFilter, pagination=True)
@@ -32,15 +32,5 @@ class ResolverZoneType(NetBoxObjectType):
     zone: Annotated["NetBoxDNSZoneType", strawberry.lazy("netbox_dns.graphql.types")]
 
     @strawberry_django.field(select_related=["device", "zone"])
-    def display(self) -> str:
-        return str(self)
-
-
-@strawberry_django.type(ResolverBlocklist, fields="__all__", filters=ResolverBlocklistFilter, pagination=True)
-class ResolverBlocklistType(NetBoxObjectType):
-    device: Annotated["DeviceType", strawberry.lazy("dcim.graphql.types")]
-    domains: list[str]
-
-    @strawberry_django.field(select_related=["device"])
     def display(self) -> str:
         return str(self)
