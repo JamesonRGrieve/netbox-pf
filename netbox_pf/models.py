@@ -286,7 +286,7 @@ class GatewayGroupMember(NetBoxModel):
         return f"{self.group.name}: {self.gateway.name} (tier {self.tier})"
 
     def get_absolute_url(self):
-        return reverse("plugins:netbox_pf:gatewaygroup", args=[self.group.pk])
+        return reverse("plugins:netbox_pf:gatewaygroupmember", args=[self.pk])
 
 
 class ManagementACL(NetBoxModel):
