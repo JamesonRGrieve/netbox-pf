@@ -47,10 +47,10 @@ class GatewayGroupModelTest(TestCase):
         self.assertEqual(grp.members.count(), 2)
         self.assertEqual(grp.members.first().gateway, self.wan1)  # ordered by tier
 
-    def test_member_url_is_its_own_detail_page(self):
-        grp = GatewayGroup.objects.create(device=self.device, name="WAN_URL")
-        member = GatewayGroupMember.objects.create(group=grp, gateway=self.wan1, tier=1)
-        self.assertEqual(member.get_absolute_url(), f"/plugins/pf/gateway-group-members/{member.pk}/")
+    def test_member_url_is_its_own_detail_page(self) -> None:
+        """A member links to its own detail page, not to its group's."""
+        member = GatewayGroupMember(pk=7)
+        self.assertEqual(member.get_absolute_url(), "/plugins/pf/gateway-group-members/7/")
 
     def test_gateway_protected_while_in_group(self):
         grp = GatewayGroup.objects.create(device=self.device, name="GRP")
