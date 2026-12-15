@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Real-instance factories for the test suite (NO MOCKS)."""
+
 from netbox_dns.models import NameServer, Zone
 
 

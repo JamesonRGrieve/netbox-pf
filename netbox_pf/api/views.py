@@ -2,13 +2,29 @@
 from netbox.api.viewsets import NetBoxModelViewSet
 from .. import filtersets
 from ..models import (
-    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, MSSClamp, NATRule, NATSettings, ResolverZone,
+    Alias,
+    FirewallCategory,
+    FirewallRule,
+    Gateway,
+    GatewayGroup,
+    GatewayGroupMember,
+    ManagementACL,
+    MSSClamp,
+    NATRule,
+    NATSettings,
+    ResolverZone,
 )
 from .serializers import (
-    AliasSerializer, FirewallCategorySerializer, FirewallRuleSerializer,
-    GatewayGroupMemberSerializer, GatewayGroupSerializer, GatewaySerializer,
-    ManagementACLSerializer, MSSClampSerializer, NATRuleSerializer, ResolverZoneSerializer,
+    AliasSerializer,
+    FirewallCategorySerializer,
+    FirewallRuleSerializer,
+    GatewayGroupMemberSerializer,
+    GatewayGroupSerializer,
+    GatewaySerializer,
+    ManagementACLSerializer,
+    MSSClampSerializer,
+    NATRuleSerializer,
+    ResolverZoneSerializer,
     NATSettingsSerializer,
 )
 
@@ -20,9 +36,7 @@ class AliasViewSet(NetBoxModelViewSet):
 
 
 class FirewallRuleViewSet(NetBoxModelViewSet):
-    queryset = FirewallRule.objects.prefetch_related(
-        "device", "source_alias", "destination_alias", "tags"
-    )
+    queryset = FirewallRule.objects.prefetch_related("device", "source_alias", "destination_alias", "tags")
     serializer_class = FirewallRuleSerializer
     filterset_class = filtersets.FirewallRuleFilterSet
 

@@ -5,11 +5,24 @@ from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
 from netbox_dns.models import Zone
 from .choices import (
-    AliasTypeChoices, EndpointTypeChoices, FirewallActionChoices, NATTypeChoices, OutboundNATModeChoices,
+    AliasTypeChoices,
+    EndpointTypeChoices,
+    FirewallActionChoices,
+    NATTypeChoices,
+    OutboundNATModeChoices,
 )
 from .models import (
-    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, MSSClamp, NATRule, NATSettings, ResolverZone,
+    Alias,
+    FirewallCategory,
+    FirewallRule,
+    Gateway,
+    GatewayGroup,
+    GatewayGroupMember,
+    ManagementACL,
+    MSSClamp,
+    NATRule,
+    NATSettings,
+    ResolverZone,
 )
 
 
@@ -22,9 +35,7 @@ class AliasFilterSet(NetBoxModelFilterSet):
         fields = ["id", "name", "type"]
 
     def search(self, queryset, name, value):
-        return queryset.filter(
-            Q(name__icontains=value) | Q(content__icontains=value) | Q(description__icontains=value)
-        )
+        return queryset.filter(Q(name__icontains=value) | Q(content__icontains=value) | Q(description__icontains=value))
 
 
 class FirewallRuleFilterSet(NetBoxModelFilterSet):
@@ -32,17 +43,25 @@ class FirewallRuleFilterSet(NetBoxModelFilterSet):
     # Meta.fields, so `?device_id=` was silently ignored (returned all rules). NetBox
     # convention is `<fk>_id` (by PK) + `<fk>` (by natural key).
     device_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="device", queryset=Device.objects.all(), label="Device (ID)",
+        field_name="device",
+        queryset=Device.objects.all(),
+        label="Device (ID)",
     )
     device = django_filters.ModelMultipleChoiceFilter(
-        field_name="device__name", to_field_name="name", queryset=Device.objects.all(),
+        field_name="device__name",
+        to_field_name="name",
+        queryset=Device.objects.all(),
         label="Device (name)",
     )
     source_alias_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="source_alias", queryset=Alias.objects.all(), label="Source alias (ID)",
+        field_name="source_alias",
+        queryset=Alias.objects.all(),
+        label="Source alias (ID)",
     )
     destination_alias_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="destination_alias", queryset=Alias.objects.all(), label="Destination alias (ID)",
+        field_name="destination_alias",
+        queryset=Alias.objects.all(),
+        label="Destination alias (ID)",
     )
     action = django_filters.MultipleChoiceFilter(choices=FirewallActionChoices)
     source_type = django_filters.MultipleChoiceFilter(choices=EndpointTypeChoices)
@@ -51,26 +70,49 @@ class FirewallRuleFilterSet(NetBoxModelFilterSet):
     class Meta:
         model = FirewallRule
         fields = [
-            "id", "sequence", "action", "disabled", "quick", "interface",
-            "floating", "direction", "ipprotocol", "protocol", "source_type", "source",
-            "destination_type", "destination", "gateway", "log", "tag", "tagged", "os",
-            "tracker", "uuid",
+            "id",
+            "sequence",
+            "action",
+            "disabled",
+            "quick",
+            "interface",
+            "floating",
+            "direction",
+            "ipprotocol",
+            "protocol",
+            "source_type",
+            "source",
+            "destination_type",
+            "destination",
+            "gateway",
+            "log",
+            "tag",
+            "tagged",
+            "os",
+            "tracker",
+            "uuid",
         ]
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(description__icontains=value) | Q(interface__icontains=value)
-            | Q(source__icontains=value) | Q(destination__icontains=value)
+            Q(description__icontains=value)
+            | Q(interface__icontains=value)
+            | Q(source__icontains=value)
+            | Q(destination__icontains=value)
             | Q(gateway__icontains=value)
         )
 
 
 class NATRuleFilterSet(NetBoxModelFilterSet):
     device_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="device", queryset=Device.objects.all(), label="Device (ID)",
+        field_name="device",
+        queryset=Device.objects.all(),
+        label="Device (ID)",
     )
     device = django_filters.ModelMultipleChoiceFilter(
-        field_name="device__name", to_field_name="name", queryset=Device.objects.all(),
+        field_name="device__name",
+        to_field_name="name",
+        queryset=Device.objects.all(),
         label="Device (name)",
     )
     nat_type = django_filters.MultipleChoiceFilter(choices=NATTypeChoices)
@@ -78,14 +120,25 @@ class NATRuleFilterSet(NetBoxModelFilterSet):
     class Meta:
         model = NATRule
         fields = [
-            "id", "nat_type", "sequence", "disabled", "interface", "ipprotocol",
-            "protocol", "source", "destination", "target", "description",
+            "id",
+            "nat_type",
+            "sequence",
+            "disabled",
+            "interface",
+            "ipprotocol",
+            "protocol",
+            "source",
+            "destination",
+            "target",
+            "description",
         ]
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(description__icontains=value) | Q(interface__icontains=value)
-            | Q(source__icontains=value) | Q(destination__icontains=value)
+            Q(description__icontains=value)
+            | Q(interface__icontains=value)
+            | Q(source__icontains=value)
+            | Q(destination__icontains=value)
             | Q(target__icontains=value)
         )
 
@@ -166,9 +219,7 @@ class ManagementACLFilterSet(NetBoxModelFilterSet):
         fields = ["id", "source_network"]
 
     def search(self, queryset, name, value):
-        return queryset.filter(
-            Q(source_network__icontains=value) | Q(device__name__icontains=value)
-        )
+        return queryset.filter(Q(source_network__icontains=value) | Q(device__name__icontains=value))
 
 
 class MSSClampFilterSet(NetBoxModelFilterSet):

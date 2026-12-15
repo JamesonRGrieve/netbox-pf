@@ -2,8 +2,16 @@
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 from .models import (
-    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, MSSClamp, NATRule,
-    NATSettings, ResolverZone,
+    Alias,
+    FirewallCategory,
+    FirewallRule,
+    Gateway,
+    GatewayGroup,
+    GatewayGroupMember,
+    MSSClamp,
+    NATRule,
+    NATSettings,
+    ResolverZone,
 )
 
 
@@ -13,7 +21,19 @@ class AliasTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = Alias
-        fields = ("pk", "id", "name", "type", "content", "detail", "description", "advanced", "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "name",
+            "type",
+            "content",
+            "detail",
+            "description",
+            "advanced",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("name", "type", "description")
 
 
@@ -28,17 +48,54 @@ class FirewallRuleTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model = FirewallRule
         fields = (
-            "pk", "id", "device", "sequence", "action", "disabled", "quick", "interface",
-            "floating", "direction", "ipprotocol", "protocol", "source_type", "source",
-            "source_alias", "source_port", "destination_type", "destination",
-            "destination_alias", "destination_port", "gateway", "log", "statetype",
-            "sched", "tcpflags", "icmptype", "reply_to", "tag", "tagged", "os",
-            "tracker", "uuid", "associated_rule_id", "description", "tags",
-            "created", "last_updated",
+            "pk",
+            "id",
+            "device",
+            "sequence",
+            "action",
+            "disabled",
+            "quick",
+            "interface",
+            "floating",
+            "direction",
+            "ipprotocol",
+            "protocol",
+            "source_type",
+            "source",
+            "source_alias",
+            "source_port",
+            "destination_type",
+            "destination",
+            "destination_alias",
+            "destination_port",
+            "gateway",
+            "log",
+            "statetype",
+            "sched",
+            "tcpflags",
+            "icmptype",
+            "reply_to",
+            "tag",
+            "tagged",
+            "os",
+            "tracker",
+            "uuid",
+            "associated_rule_id",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
         )
         default_columns = (
-            "device", "sequence", "action", "interface", "protocol", "source",
-            "destination", "destination_port", "description",
+            "device",
+            "sequence",
+            "action",
+            "interface",
+            "protocol",
+            "source",
+            "destination",
+            "destination_port",
+            "description",
         )
 
 
@@ -50,16 +107,49 @@ class NATRuleTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model = NATRule
         fields = (
-            "pk", "id", "device", "nat_type", "sequence", "disabled", "interface",
-            "ipprotocol", "protocol", "source", "source_port", "destination",
-            "destination_port", "target", "local_port", "target_subnet", "external",
-            "nat_port", "static_nat_port", "nonat", "nordr", "nosync", "natreflection",
-            "poolopts", "associated_rule_id", "description", "advanced", "tags",
-            "created", "last_updated",
+            "pk",
+            "id",
+            "device",
+            "nat_type",
+            "sequence",
+            "disabled",
+            "interface",
+            "ipprotocol",
+            "protocol",
+            "source",
+            "source_port",
+            "destination",
+            "destination_port",
+            "target",
+            "local_port",
+            "target_subnet",
+            "external",
+            "nat_port",
+            "static_nat_port",
+            "nonat",
+            "nordr",
+            "nosync",
+            "natreflection",
+            "poolopts",
+            "associated_rule_id",
+            "description",
+            "advanced",
+            "tags",
+            "created",
+            "last_updated",
         )
         default_columns = (
-            "device", "nat_type", "sequence", "interface", "protocol", "source",
-            "destination", "destination_port", "target", "local_port", "description",
+            "device",
+            "nat_type",
+            "sequence",
+            "interface",
+            "protocol",
+            "source",
+            "destination",
+            "destination_port",
+            "target",
+            "local_port",
+            "description",
         )
 
 
@@ -71,8 +161,16 @@ class FirewallCategoryTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model = FirewallCategory
         fields = (
-            "pk", "id", "device", "name", "color", "auto", "description",
-            "tags", "created", "last_updated",
+            "pk",
+            "id",
+            "device",
+            "name",
+            "color",
+            "auto",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
         )
         default_columns = ("device", "name", "color", "auto", "description")
 
@@ -85,9 +183,24 @@ class GatewayTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model = Gateway
         fields = (
-            "pk", "id", "device", "name", "interface", "address", "ipprotocol", "monitor_ip",
-            "monitor_disable", "weight", "priority", "far_gateway", "default_gateway", "disabled", "description",
-            "tags", "created", "last_updated",
+            "pk",
+            "id",
+            "device",
+            "name",
+            "interface",
+            "address",
+            "ipprotocol",
+            "monitor_ip",
+            "monitor_disable",
+            "weight",
+            "priority",
+            "far_gateway",
+            "default_gateway",
+            "disabled",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
         )
         default_columns = ("device", "name", "interface", "address", "priority", "default_gateway")
 

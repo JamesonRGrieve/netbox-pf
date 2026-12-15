@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Choice sets for the pf model. Values match OPNsense/pf config.xml tokens verbatim."""
+
 from utilities.choices import ChoiceSet
 
 
@@ -26,22 +27,28 @@ class IPProtocolChoices(ChoiceSet):
 
 class EndpointTypeChoices(ChoiceSet):
     """How a rule's source/destination is interpreted (pf's polymorphic endpoint)."""
+
     ANY = "any"
-    NETWORK = "network"          # a CIDR
-    ADDRESS = "address"          # a single host
-    ALIAS = "alias"             # references an Alias object
-    SELF = "self"               # (self) — the firewall itself
-    INTERFACE = "interface"      # an interface's subnet ("lan net")
+    NETWORK = "network"  # a CIDR
+    ADDRESS = "address"  # a single host
+    ALIAS = "alias"  # references an Alias object
+    SELF = "self"  # (self) — the firewall itself
+    INTERFACE = "interface"  # an interface's subnet ("lan net")
     INTERFACE_IP = "interface_ip"  # an interface's address ("lan address" / "wanip")
     CHOICES = [
-        (ANY, "Any"), (NETWORK, "Network (CIDR)"), (ADDRESS, "Address (host)"),
-        (ALIAS, "Alias"), (SELF, "(self)"), (INTERFACE, "Interface net"),
+        (ANY, "Any"),
+        (NETWORK, "Network (CIDR)"),
+        (ADDRESS, "Address (host)"),
+        (ALIAS, "Alias"),
+        (SELF, "(self)"),
+        (INTERFACE, "Interface net"),
         (INTERFACE_IP, "Interface IP"),
     ]
 
 
 class NATTypeChoices(ChoiceSet):
     """pf NAT rule kind."""
+
     PORT_FORWARD = "port_forward"
     OUTBOUND = "outbound"
     ONE_TO_ONE = "one_to_one"
@@ -54,6 +61,7 @@ class NATTypeChoices(ChoiceSet):
 
 class AliasTypeChoices(ChoiceSet):
     """OPNsense/pfSense alias dialects (config.xml ``<aliases><alias><type>`` tokens)."""
+
     HOST = "host"
     NETWORK = "network"
     NETWORKGROUP = "networkgroup"
@@ -67,10 +75,18 @@ class AliasTypeChoices(ChoiceSet):
     EXTERNAL = "external"
     INTERNAL = "internal"
     CHOICES = [
-        (HOST, "Host(s)"), (NETWORK, "Network(s)"), (NETWORKGROUP, "Network group"),
-        (PORT, "Port(s)"), (URL, "URL (download once)"), (URLTABLE, "URL table"),
-        (GEOIP, "GeoIP"), (MAC, "MAC"), (ASN, "BGP ASN"),
-        (DYNIPV6HOST, "Dynamic IPv6 host"), (EXTERNAL, "External"), (INTERNAL, "Internal"),
+        (HOST, "Host(s)"),
+        (NETWORK, "Network(s)"),
+        (NETWORKGROUP, "Network group"),
+        (PORT, "Port(s)"),
+        (URL, "URL (download once)"),
+        (URLTABLE, "URL table"),
+        (GEOIP, "GeoIP"),
+        (MAC, "MAC"),
+        (ASN, "BGP ASN"),
+        (DYNIPV6HOST, "Dynamic IPv6 host"),
+        (EXTERNAL, "External"),
+        (INTERNAL, "Internal"),
     ]
 
 
@@ -91,6 +107,7 @@ class GatewayTriggerChoices(ChoiceSet):
 
 class OutboundNATModeChoices(ChoiceSet):
     """OPNsense outbound (source) NAT mode: config.xml nat/outbound/mode."""
+
     AUTOMATIC = "automatic"
     HYBRID = "hybrid"
     ADVANCED = "advanced"

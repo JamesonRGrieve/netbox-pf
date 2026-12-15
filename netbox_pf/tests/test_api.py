@@ -4,6 +4,7 @@
 Composes the explicit CRUD mixins (not the GraphQL-inclusive APIViewTestCase) for the models
 that ship no GraphQL type; MSSClamp and ResolverZone ship one and run the full APIViewTestCase.
 """
+
 from typing import ClassVar
 
 from dcim.choices import InterfaceTypeChoices
@@ -43,11 +44,13 @@ class AliasAPITest(*_CRUD):
 
     @classmethod
     def setUpTestData(cls):
-        Alias.objects.bulk_create([
-            Alias(name="A1", type="host", content="1.1.1.1"),
-            Alias(name="A2", type="network", content="10.0.0.0/8"),
-            Alias(name="A3", type="port", content="22"),
-        ])
+        Alias.objects.bulk_create(
+            [
+                Alias(name="A1", type="host", content="1.1.1.1"),
+                Alias(name="A2", type="network", content="10.0.0.0/8"),
+                Alias(name="A3", type="port", content="22"),
+            ]
+        )
 
 
 class FirewallRuleAPITest(*_CRUD):
@@ -58,17 +61,33 @@ class FirewallRuleAPITest(*_CRUD):
     @classmethod
     def setUpTestData(cls):
         device = create_test_device("fw1")
-        FirewallRule.objects.bulk_create([
-            FirewallRule(device=device, sequence=0, action="pass", destination_type="self"),
-            FirewallRule(device=device, sequence=1, action="block"),
-            FirewallRule(device=device, sequence=2, action="pass", source_type="network", source="10.0.0.0/8"),
-        ])
+        FirewallRule.objects.bulk_create(
+            [
+                FirewallRule(device=device, sequence=0, action="pass", destination_type="self"),
+                FirewallRule(device=device, sequence=1, action="block"),
+                FirewallRule(device=device, sequence=2, action="pass", source_type="network", source="10.0.0.0/8"),
+            ]
+        )
         cls.create_data = [
             {"device": device.pk, "sequence": 10, "action": "pass", "source_type": "any", "destination_type": "any"},
-            {"device": device.pk, "sequence": 11, "action": "block", "source_type": "network",
-             "source": "192.0.2.0/24", "destination_type": "self"},
-            {"device": device.pk, "sequence": 12, "action": "reject", "source_type": "any",
-             "destination_type": "any", "gateway": "WAN_GW", "quick": True, "log": True},
+            {
+                "device": device.pk,
+                "sequence": 11,
+                "action": "block",
+                "source_type": "network",
+                "source": "192.0.2.0/24",
+                "destination_type": "self",
+            },
+            {
+                "device": device.pk,
+                "sequence": 12,
+                "action": "reject",
+                "source_type": "any",
+                "destination_type": "any",
+                "gateway": "WAN_GW",
+                "quick": True,
+                "log": True,
+            },
         ]
 
 
@@ -80,21 +99,64 @@ class NATRuleAPITest(*_CRUD):
     @classmethod
     def setUpTestData(cls):
         device = create_test_device("nat1")
-        NATRule.objects.bulk_create([
-            NATRule(device=device, nat_type="port_forward", sequence=0, interface="wan",
-                    destination="wan:ip", destination_port="443", target="192.0.2.10", local_port="443"),
-            NATRule(device=device, nat_type="outbound", sequence=0, interface="wan",
-                    source="10.0.0.0/8", target="wan:ip"),
-            NATRule(device=device, nat_type="one_to_one", sequence=0, interface="wan",
-                    external="203.0.113.10", destination="192.0.2.10"),
-        ])
+        NATRule.objects.bulk_create(
+            [
+                NATRule(
+                    device=device,
+                    nat_type="port_forward",
+                    sequence=0,
+                    interface="wan",
+                    destination="wan:ip",
+                    destination_port="443",
+                    target="192.0.2.10",
+                    local_port="443",
+                ),
+                NATRule(
+                    device=device,
+                    nat_type="outbound",
+                    sequence=0,
+                    interface="wan",
+                    source="10.0.0.0/8",
+                    target="wan:ip",
+                ),
+                NATRule(
+                    device=device,
+                    nat_type="one_to_one",
+                    sequence=0,
+                    interface="wan",
+                    external="203.0.113.10",
+                    destination="192.0.2.10",
+                ),
+            ]
+        )
         cls.create_data = [
-            {"device": device.pk, "nat_type": "port_forward", "sequence": 10, "interface": "wan",
-             "destination": "wan:ip", "destination_port": "8443", "target": "192.0.2.20", "local_port": "8443"},
-            {"device": device.pk, "nat_type": "outbound", "sequence": 10, "interface": "wan",
-             "source": "192.168.0.0/16", "target": "wan:ip", "static_nat_port": True},
-            {"device": device.pk, "nat_type": "one_to_one", "sequence": 10, "interface": "wan",
-             "external": "203.0.113.20", "destination": "192.0.2.21"},
+            {
+                "device": device.pk,
+                "nat_type": "port_forward",
+                "sequence": 10,
+                "interface": "wan",
+                "destination": "wan:ip",
+                "destination_port": "8443",
+                "target": "192.0.2.20",
+                "local_port": "8443",
+            },
+            {
+                "device": device.pk,
+                "nat_type": "outbound",
+                "sequence": 10,
+                "interface": "wan",
+                "source": "192.168.0.0/16",
+                "target": "wan:ip",
+                "static_nat_port": True,
+            },
+            {
+                "device": device.pk,
+                "nat_type": "one_to_one",
+                "sequence": 10,
+                "interface": "wan",
+                "external": "203.0.113.20",
+                "destination": "192.0.2.21",
+            },
         ]
 
 
@@ -111,11 +173,13 @@ class MSSClampAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
             Interface.objects.create(device=device, name=name, type=InterfaceTypeChoices.TYPE_VIRTUAL)
             for name in ("bge4", "HOME_HOSTS", "PRINT", "OOB_NET", "igb0", "igb1")
         ]
-        MSSClamp.objects.bulk_create([
-            MSSClamp(device=device, interface=ifaces[0], mss=1340),
-            MSSClamp(device=device, interface=ifaces[1], mss=1240),
-            MSSClamp(device=device, interface=ifaces[2], mss=1240),
-        ])
+        MSSClamp.objects.bulk_create(
+            [
+                MSSClamp(device=device, interface=ifaces[0], mss=1340),
+                MSSClamp(device=device, interface=ifaces[1], mss=1240),
+                MSSClamp(device=device, interface=ifaces[2], mss=1240),
+            ]
+        )
         cls.create_data = [
             {"device": device.pk, "interface": ifaces[3].pk, "mss": 1240},
             {"device": device.pk, "interface": ifaces[4].pk, "mss": 1360, "description": "wan"},

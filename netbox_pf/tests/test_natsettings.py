@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """NATSettings model, REST/GraphQL API and filterset tests against a real DB (no mocks)."""
+
 from typing import ClassVar
 
 from django.core.exceptions import ValidationError

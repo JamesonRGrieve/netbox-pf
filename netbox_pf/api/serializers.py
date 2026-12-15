@@ -4,8 +4,17 @@ from netbox.api.serializers import NetBoxModelSerializer
 from netbox_dns.api.serializers import ZoneSerializer
 from rest_framework import serializers
 from ..models import (
-    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember,
-    ManagementACL, MSSClamp, NATRule, NATSettings, ResolverZone,
+    Alias,
+    FirewallCategory,
+    FirewallRule,
+    Gateway,
+    GatewayGroup,
+    GatewayGroupMember,
+    ManagementACL,
+    MSSClamp,
+    NATRule,
+    NATSettings,
+    ResolverZone,
 )
 
 
@@ -15,8 +24,19 @@ class AliasSerializer(NetBoxModelSerializer):
     class Meta:
         model = Alias
         fields = [
-            "id", "url", "display", "name", "type", "content", "detail", "description",
-            "advanced", "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "name",
+            "type",
+            "content",
+            "detail",
+            "description",
+            "advanced",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "name", "type"]
 
@@ -30,14 +50,48 @@ class FirewallRuleSerializer(NetBoxModelSerializer):
     class Meta:
         model = FirewallRule
         fields = [
-            "id", "url", "display", "device", "sequence", "action", "disabled", "quick",
-            "interface", "floating", "direction", "ipprotocol", "protocol",
-            "source_type", "source", "source_alias", "source_invert", "source_port",
-            "destination_type", "destination", "destination_alias", "destination_invert",
-            "destination_port", "gateway", "log", "statetype", "sched", "tcpflags",
-            "icmptype", "reply_to", "tag", "tagged", "os", "description",
-            "tracker", "uuid", "associated_rule_id", "advanced",
-            "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "device",
+            "sequence",
+            "action",
+            "disabled",
+            "quick",
+            "interface",
+            "floating",
+            "direction",
+            "ipprotocol",
+            "protocol",
+            "source_type",
+            "source",
+            "source_alias",
+            "source_invert",
+            "source_port",
+            "destination_type",
+            "destination",
+            "destination_alias",
+            "destination_invert",
+            "destination_port",
+            "gateway",
+            "log",
+            "statetype",
+            "sched",
+            "tcpflags",
+            "icmptype",
+            "reply_to",
+            "tag",
+            "tagged",
+            "os",
+            "description",
+            "tracker",
+            "uuid",
+            "associated_rule_id",
+            "advanced",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "device", "sequence", "action"]
 
@@ -49,12 +103,38 @@ class NATRuleSerializer(NetBoxModelSerializer):
     class Meta:
         model = NATRule
         fields = [
-            "id", "url", "display", "device", "nat_type", "sequence", "disabled",
-            "interface", "ipprotocol", "protocol", "source", "source_port",
-            "destination", "destination_port", "target", "local_port", "target_subnet",
-            "external", "nat_port", "static_nat_port", "nonat", "nordr", "nosync",
-            "natreflection", "poolopts", "associated_rule_id", "description", "advanced",
-            "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "device",
+            "nat_type",
+            "sequence",
+            "disabled",
+            "interface",
+            "ipprotocol",
+            "protocol",
+            "source",
+            "source_port",
+            "destination",
+            "destination_port",
+            "target",
+            "local_port",
+            "target_subnet",
+            "external",
+            "nat_port",
+            "static_nat_port",
+            "nonat",
+            "nordr",
+            "nosync",
+            "natreflection",
+            "poolopts",
+            "associated_rule_id",
+            "description",
+            "advanced",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "device", "nat_type", "sequence"]
 
@@ -66,9 +146,26 @@ class GatewaySerializer(NetBoxModelSerializer):
     class Meta:
         model = Gateway
         fields = [
-            "id", "url", "display", "device", "name", "interface", "address", "ipprotocol",
-            "monitor_ip", "monitor_disable", "weight", "priority", "far_gateway", "default_gateway", "disabled",
-            "description", "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "device",
+            "name",
+            "interface",
+            "address",
+            "ipprotocol",
+            "monitor_ip",
+            "monitor_disable",
+            "weight",
+            "priority",
+            "far_gateway",
+            "default_gateway",
+            "disabled",
+            "description",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "device", "name"]
 
@@ -80,8 +177,17 @@ class GatewayGroupSerializer(NetBoxModelSerializer):
     class Meta:
         model = GatewayGroup
         fields = [
-            "id", "url", "display", "device", "name", "trigger", "description",
-            "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "device",
+            "name",
+            "trigger",
+            "description",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "device", "name"]
 
@@ -93,8 +199,18 @@ class FirewallCategorySerializer(NetBoxModelSerializer):
     class Meta:
         model = FirewallCategory
         fields = [
-            "id", "url", "display", "device", "name", "color", "auto", "description",
-            "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "device",
+            "name",
+            "color",
+            "auto",
+            "description",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "device", "name"]
 
@@ -107,8 +223,16 @@ class GatewayGroupMemberSerializer(NetBoxModelSerializer):
     class Meta:
         model = GatewayGroupMember
         fields = [
-            "id", "url", "display", "group", "gateway", "tier",
-            "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "group",
+            "gateway",
+            "tier",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "group", "gateway", "tier"]
 
@@ -120,8 +244,17 @@ class ManagementACLSerializer(NetBoxModelSerializer):
     class Meta:
         model = ManagementACL
         fields = [
-            "id", "url", "display", "device", "source_network", "interfaces", "description",
-            "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "device",
+            "source_network",
+            "interfaces",
+            "description",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "device", "source_network"]
 
@@ -134,8 +267,17 @@ class MSSClampSerializer(NetBoxModelSerializer):
     class Meta:
         model = MSSClamp
         fields = (
-            "id", "url", "display", "device", "interface", "mss", "description",
-            "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "device",
+            "interface",
+            "mss",
+            "description",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         )
         brief_fields = ("id", "url", "display", "device", "interface", "mss")
 
@@ -148,8 +290,16 @@ class ResolverZoneSerializer(NetBoxModelSerializer):
     class Meta:
         model = ResolverZone
         fields = (
-            "id", "url", "display", "device", "zone", "description",
-            "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "device",
+            "zone",
+            "description",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         )
         brief_fields = ("id", "url", "display", "device", "zone")
 
@@ -160,5 +310,16 @@ class NATSettingsSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = NATSettings
-        fields = ("id", "url", "display", "device", "outbound_mode", "description", "tags", "custom_fields", "created", "last_updated")
+        fields = (
+            "id",
+            "url",
+            "display",
+            "device",
+            "outbound_mode",
+            "description",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
+        )
         brief_fields = ("id", "url", "display", "device", "outbound_mode")

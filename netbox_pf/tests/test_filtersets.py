@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """FilterSet tests against a real DB (no mocks)."""
+
 from dcim.choices import InterfaceTypeChoices
 from dcim.models import Interface
 from django.test import TestCase
@@ -27,11 +28,13 @@ class AliasFilterSetTest(TestCase):
 
     @classmethod
     def setUpTestData(cls):
-        Alias.objects.bulk_create([
-            Alias(name="Hosts", type=AliasTypeChoices.HOST, content="1.1.1.1"),
-            Alias(name="Nets", type=AliasTypeChoices.NETWORK, content="10.0.0.0/8"),
-            Alias(name="Ports", type=AliasTypeChoices.PORT, content="22,80"),
-        ])
+        Alias.objects.bulk_create(
+            [
+                Alias(name="Hosts", type=AliasTypeChoices.HOST, content="1.1.1.1"),
+                Alias(name="Nets", type=AliasTypeChoices.NETWORK, content="10.0.0.0/8"),
+                Alias(name="Ports", type=AliasTypeChoices.PORT, content="22,80"),
+            ]
+        )
 
     def test_type(self):
         self.assertEqual(AliasFilterSet({"type": [AliasTypeChoices.HOST]}, self.queryset).qs.count(), 1)
@@ -48,21 +51,45 @@ class FirewallRuleFilterSetTest(TestCase):
     def setUpTestData(cls):
         cls.device = create_test_device("fw1")
         cls.device2 = create_test_device("fw2")
-        FirewallRule.objects.bulk_create([
-            FirewallRule(device=cls.device, sequence=0, action=FirewallActionChoices.PASS,
-                         source_type=EndpointTypeChoices.ANY, destination_type=EndpointTypeChoices.SELF,
-                         description="allow self"),
-            FirewallRule(device=cls.device, sequence=1, action=FirewallActionChoices.BLOCK,
-                         source_type=EndpointTypeChoices.ANY, destination_type=EndpointTypeChoices.ANY,
-                         log=True, description="default block"),
-            FirewallRule(device=cls.device, sequence=2, action=FirewallActionChoices.PASS,
-                         source_type=EndpointTypeChoices.NETWORK, source="10.0.0.0/8",
-                         destination_type=EndpointTypeChoices.ANY, interface="lan"),
-            # a second device proves the filter actually scopes (the original bug returned ALL)
-            FirewallRule(device=cls.device2, sequence=0, action=FirewallActionChoices.PASS,
-                         source_type=EndpointTypeChoices.ANY, destination_type=EndpointTypeChoices.ANY,
-                         description="other device rule"),
-        ])
+        FirewallRule.objects.bulk_create(
+            [
+                FirewallRule(
+                    device=cls.device,
+                    sequence=0,
+                    action=FirewallActionChoices.PASS,
+                    source_type=EndpointTypeChoices.ANY,
+                    destination_type=EndpointTypeChoices.SELF,
+                    description="allow self",
+                ),
+                FirewallRule(
+                    device=cls.device,
+                    sequence=1,
+                    action=FirewallActionChoices.BLOCK,
+                    source_type=EndpointTypeChoices.ANY,
+                    destination_type=EndpointTypeChoices.ANY,
+                    log=True,
+                    description="default block",
+                ),
+                FirewallRule(
+                    device=cls.device,
+                    sequence=2,
+                    action=FirewallActionChoices.PASS,
+                    source_type=EndpointTypeChoices.NETWORK,
+                    source="10.0.0.0/8",
+                    destination_type=EndpointTypeChoices.ANY,
+                    interface="lan",
+                ),
+                # a second device proves the filter actually scopes (the original bug returned ALL)
+                FirewallRule(
+                    device=cls.device2,
+                    sequence=0,
+                    action=FirewallActionChoices.PASS,
+                    source_type=EndpointTypeChoices.ANY,
+                    destination_type=EndpointTypeChoices.ANY,
+                    description="other device rule",
+                ),
+            ]
+        )
 
     def test_action(self):
         self.assertEqual(FirewallRuleFilterSet({"action": [FirewallActionChoices.PASS]}, self.queryset).qs.count(), 3)
@@ -79,7 +106,9 @@ class FirewallRuleFilterSetTest(TestCase):
 
     def test_log_and_source_type(self):
         self.assertEqual(FirewallRuleFilterSet({"log": True}, self.queryset).qs.count(), 1)
-        self.assertEqual(FirewallRuleFilterSet({"source_type": [EndpointTypeChoices.NETWORK]}, self.queryset).qs.count(), 1)
+        self.assertEqual(
+            FirewallRuleFilterSet({"source_type": [EndpointTypeChoices.NETWORK]}, self.queryset).qs.count(), 1
+        )
 
     def test_search(self):
         self.assertEqual(FirewallRuleFilterSet({"q": "default block"}, self.queryset).qs.count(), 1)
@@ -93,11 +122,13 @@ class NATRuleFilterSetTest(TestCase):
     def setUpTestData(cls):
         cls.d1 = create_test_device("nat1")
         cls.d2 = create_test_device("nat2")
-        NATRule.objects.bulk_create([
-            NATRule(device=cls.d1, nat_type=NATTypeChoices.PORT_FORWARD, sequence=0, target="192.0.2.10"),
-            NATRule(device=cls.d1, nat_type=NATTypeChoices.OUTBOUND, sequence=0, source="10.0.0.0/8"),
-            NATRule(device=cls.d2, nat_type=NATTypeChoices.PORT_FORWARD, sequence=0, target="192.0.2.20"),
-        ])
+        NATRule.objects.bulk_create(
+            [
+                NATRule(device=cls.d1, nat_type=NATTypeChoices.PORT_FORWARD, sequence=0, target="192.0.2.10"),
+                NATRule(device=cls.d1, nat_type=NATTypeChoices.OUTBOUND, sequence=0, source="10.0.0.0/8"),
+                NATRule(device=cls.d2, nat_type=NATTypeChoices.PORT_FORWARD, sequence=0, target="192.0.2.20"),
+            ]
+        )
 
     def test_device_id(self):
         self.assertEqual(NATRuleFilterSet({"device_id": [self.d1.pk]}, self.queryset).qs.count(), 2)
@@ -118,11 +149,13 @@ class MSSClampFilterSetTest(TestCase):
         cls.bge4 = Interface.objects.create(device=cls.house, name="bge4", type=virtual)
         cls.house_hh = Interface.objects.create(device=cls.house, name="HOME_HOSTS", type=virtual)
         cls.shop_hh = Interface.objects.create(device=cls.shop, name="HOME_HOSTS", type=virtual)
-        MSSClamp.objects.bulk_create([
-            MSSClamp(device=cls.house, interface=cls.bge4, mss=1340, description="wan"),
-            MSSClamp(device=cls.house, interface=cls.house_hh, mss=1240),
-            MSSClamp(device=cls.shop, interface=cls.shop_hh, mss=1240),
-        ])
+        MSSClamp.objects.bulk_create(
+            [
+                MSSClamp(device=cls.house, interface=cls.bge4, mss=1340, description="wan"),
+                MSSClamp(device=cls.house, interface=cls.house_hh, mss=1240),
+                MSSClamp(device=cls.shop, interface=cls.shop_hh, mss=1240),
+            ]
+        )
 
     def test_device_id(self):
         self.assertEqual(MSSClampFilterSet({"device_id": [self.house.pk]}, self.queryset).qs.count(), 2)
@@ -155,11 +188,13 @@ class ResolverZoneFilterSetTest(TestCase, ChangeLoggedFilterSetTests):
         cls.shop = create_test_device("shop")
         cls.lan = make_zone("lan.example.com")
         cls.mgmt = make_zone("mgmt.example.com")
-        ResolverZone.objects.bulk_create([
-            ResolverZone(device=cls.house, zone=cls.lan, description="home lan"),
-            ResolverZone(device=cls.house, zone=cls.mgmt),
-            ResolverZone(device=cls.shop, zone=cls.lan),
-        ])
+        ResolverZone.objects.bulk_create(
+            [
+                ResolverZone(device=cls.house, zone=cls.lan, description="home lan"),
+                ResolverZone(device=cls.house, zone=cls.mgmt),
+                ResolverZone(device=cls.shop, zone=cls.lan),
+            ]
+        )
 
     def test_device_id(self):
         self.assertEqual(self.filterset({"device_id": [self.house.pk]}, self.queryset).qs.count(), 2)

@@ -8,6 +8,7 @@ with zero field loss and the ansible-tofu opnsense ``firewall_rules`` contract r
 back 1:1. Platform-specific identifiers (pfSense ``tracker``, OPNsense ``uuid``) and the
 long-tail pf options are preserved verbatim.
 """
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.1.1"

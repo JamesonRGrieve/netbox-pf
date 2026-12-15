@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Gateway model tests against a real DB (no mocks): uniqueness, failover tiers, PROTECT."""
+
 from django.db import transaction
 from django.db.models import ProtectedError
 from django.db.utils import IntegrityError
@@ -35,7 +36,9 @@ class GatewayGroupModelTest(TestCase):
     def setUpTestData(cls):
         cls.device = create_test_device("fw1")
         cls.wan1 = Gateway.objects.create(device=cls.device, name="WAN_TELUS", interface="wan", address="192.168.2.1")
-        cls.wan2 = Gateway.objects.create(device=cls.device, name="WAN_STARLINK", interface="wan2", address="192.168.3.1")
+        cls.wan2 = Gateway.objects.create(
+            device=cls.device, name="WAN_STARLINK", interface="wan2", address="192.168.3.1"
+        )
 
     def test_failover_tiers(self):
         grp = GatewayGroup.objects.create(device=self.device, name="WAN_FAILOVER")

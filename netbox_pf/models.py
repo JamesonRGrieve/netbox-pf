@@ -1,13 +1,19 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Native pf/OPNsense firewall model. Each pf field is a real column → zero-loss SoT."""
+
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
 from .choices import (
-    AliasTypeChoices, DirectionChoices, EndpointTypeChoices,
-    FirewallActionChoices, GatewayTriggerChoices, IPProtocolChoices, NATTypeChoices,
+    AliasTypeChoices,
+    DirectionChoices,
+    EndpointTypeChoices,
+    FirewallActionChoices,
+    GatewayTriggerChoices,
+    IPProtocolChoices,
+    NATTypeChoices,
     OutboundNATModeChoices,
 )
 
@@ -18,6 +24,7 @@ class Alias(NetBoxModel):
     Covers both OPNsense and pfSense alias dialects; the long-tail (proto, dynamic
     interface, categories, …) lives in ``advanced`` for zero-loss round-trip.
     """
+
     name = models.CharField(max_length=128, unique=True)
     type = models.CharField(max_length=16, choices=AliasTypeChoices)
     content = models.TextField(
@@ -26,7 +33,9 @@ class Alias(NetBoxModel):
     )
     detail = models.TextField(blank=True, help_text="Per-member descriptions (pfSense), aligned to content.")
     description = models.CharField(max_length=200, blank=True)
-    advanced = models.JSONField(default=dict, blank=True, help_text="Lossless catch-all (proto, interface, categories, …).")
+    advanced = models.JSONField(
+        default=dict, blank=True, help_text="Lossless catch-all (proto, interface, categories, …)."
+    )
 
     class Meta:
         ordering = ["name"]
@@ -49,9 +58,8 @@ class FirewallRule(NetBoxModel):
     either platform's config round-trips with zero loss. The device's ``platform`` says
     which dialect it came from.
     """
-    device = models.ForeignKey(
-        "dcim.Device", on_delete=models.CASCADE, related_name="pf_firewall_rules"
-    )
+
+    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="pf_firewall_rules")
     sequence = models.PositiveIntegerField(
         validators=[MinValueValidator(0)], help_text="Evaluation order within the device."
     )
@@ -60,37 +68,23 @@ class FirewallRule(NetBoxModel):
     quick = models.BooleanField(default=True, help_text="pf first-match-wins for this rule.")
 
     # Binding
-    interface = models.CharField(
-        max_length=512, blank=True, help_text="pf interface(s), comma-separated (raw)."
-    )
+    interface = models.CharField(max_length=512, blank=True, help_text="pf interface(s), comma-separated (raw).")
     floating = models.BooleanField(default=False)
     direction = models.CharField(max_length=4, choices=DirectionChoices, default=DirectionChoices.IN)
-    ipprotocol = models.CharField(
-        max_length=8, choices=IPProtocolChoices, default=IPProtocolChoices.INET
-    )
-    protocol = models.CharField(
-        max_length=32, blank=True, help_text="tcp/udp/tcp-udp/icmp/esp/…; blank = any."
-    )
+    ipprotocol = models.CharField(max_length=8, choices=IPProtocolChoices, default=IPProtocolChoices.INET)
+    protocol = models.CharField(max_length=32, blank=True, help_text="tcp/udp/tcp-udp/icmp/esp/…; blank = any.")
 
     # Source (polymorphic pf endpoint)
-    source_type = models.CharField(
-        max_length=16, choices=EndpointTypeChoices, default=EndpointTypeChoices.ANY
-    )
+    source_type = models.CharField(max_length=16, choices=EndpointTypeChoices, default=EndpointTypeChoices.ANY)
     source = models.CharField(max_length=255, blank=True, help_text="CIDR/host/interface value.")
-    source_alias = models.ForeignKey(
-        Alias, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
-    )
+    source_alias = models.ForeignKey(Alias, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     source_invert = models.BooleanField(default=False)
     source_port = models.CharField(max_length=128, blank=True)
 
     # Destination (polymorphic pf endpoint)
-    destination_type = models.CharField(
-        max_length=16, choices=EndpointTypeChoices, default=EndpointTypeChoices.ANY
-    )
+    destination_type = models.CharField(max_length=16, choices=EndpointTypeChoices, default=EndpointTypeChoices.ANY)
     destination = models.CharField(max_length=255, blank=True)
-    destination_alias = models.ForeignKey(
-        Alias, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
-    )
+    destination_alias = models.ForeignKey(Alias, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     destination_invert = models.BooleanField(default=False)
     destination_port = models.CharField(max_length=128, blank=True)
 
@@ -112,9 +106,10 @@ class FirewallRule(NetBoxModel):
     uuid = models.CharField(max_length=64, blank=True, help_text="OPNsense MVC rule UUID.")
     associated_rule_id = models.CharField(max_length=64, blank=True, help_text="Linked NAT/assoc rule id.")
     advanced = models.JSONField(
-        default=dict, blank=True,
+        default=dict,
+        blank=True,
         help_text="Lossless catch-all for long-tail pf options (max-states, statetimeout, "
-                  "tcpflags1/2, sloppy/no-sync state, prio/set-prio, shaper/dnpipe, …).",
+        "tcpflags1/2, sloppy/no-sync state, prio/set-prio, shaper/dnpipe, …).",
     )
 
     class Meta:
@@ -137,9 +132,8 @@ class NATRule(NetBoxModel):
     polymorphic model over all three pfSense/OPNsense NAT tables; every field is a real
     column and ``advanced`` (JSON) holds the long-tail, so a NAT entry round-trips losslessly.
     """
-    device = models.ForeignKey(
-        "dcim.Device", on_delete=models.CASCADE, related_name="pf_nat_rules"
-    )
+
+    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="pf_nat_rules")
     nat_type = models.CharField(max_length=16, choices=NATTypeChoices)
     sequence = models.PositiveIntegerField(
         validators=[MinValueValidator(0)], help_text="Order within the device's NAT table of this type."
@@ -201,9 +195,7 @@ class Gateway(NetBoxModel):
     address = models.GenericIPAddressField(
         null=True, blank=True, help_text="Gateway IP (blank = dynamic / interface-assigned)."
     )
-    ipprotocol = models.CharField(
-        max_length=8, choices=IPProtocolChoices, default=IPProtocolChoices.INET
-    )
+    ipprotocol = models.CharField(max_length=8, choices=IPProtocolChoices, default=IPProtocolChoices.INET)
     monitor_ip = models.GenericIPAddressField(
         null=True, blank=True, help_text="Address to probe for health (blank = the gateway IP)."
     )
@@ -213,9 +205,7 @@ class Gateway(NetBoxModel):
         "monitoring) — for a gateway whose next-hop does not answer ICMP, e.g. a WG tunnel peer.",
     )
     weight = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1)])
-    priority = models.PositiveSmallIntegerField(
-        default=255, help_text="pf gateway priority; lower is preferred."
-    )
+    priority = models.PositiveSmallIntegerField(default=255, help_text="pf gateway priority; lower is preferred.")
     far_gateway = models.BooleanField(default=False, help_text="Gateway is outside the interface subnet.")
     default_gateway = models.BooleanField(default=False, help_text="Use as the system default gateway.")
     disabled = models.BooleanField(default=False)
@@ -236,13 +226,9 @@ class Gateway(NetBoxModel):
 class GatewayGroup(NetBoxModel):
     """A gateway group for multi-WAN failover / load-balancing; members are placed at tiers."""
 
-    device = models.ForeignKey(
-        "dcim.Device", on_delete=models.CASCADE, related_name="pf_gateway_groups"
-    )
+    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="pf_gateway_groups")
     name = models.CharField(max_length=64)
-    trigger = models.CharField(
-        max_length=20, choices=GatewayTriggerChoices, default=GatewayTriggerChoices.DOWN
-    )
+    trigger = models.CharField(max_length=20, choices=GatewayTriggerChoices, default=GatewayTriggerChoices.DOWN)
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
@@ -261,9 +247,7 @@ class FirewallCategory(NetBoxModel):
     """An OPNsense firewall category: a named, optionally-colored tag used to group rules
     in the GUI. ``auto`` marks categories OPNsense created/manages internally."""
 
-    device = models.ForeignKey(
-        "dcim.Device", on_delete=models.CASCADE, related_name="firewall_categories"
-    )
+    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="firewall_categories")
     name = models.CharField(max_length=128)
     color = models.CharField(max_length=6, blank=True, help_text="Hex color without #")
     auto = models.BooleanField(default=False)
@@ -274,9 +258,7 @@ class FirewallCategory(NetBoxModel):
         verbose_name = "Firewall Category"
         verbose_name_plural = "Firewall Categories"
         constraints = [
-            models.UniqueConstraint(
-                fields=["device", "name"], name="%(app_label)s_%(class)s_unique_device_name"
-            )
+            models.UniqueConstraint(fields=["device", "name"], name="%(app_label)s_%(class)s_unique_device_name")
         ]
 
     def __str__(self):
@@ -311,15 +293,14 @@ class ManagementACL(NetBoxModel):
     """A per-device management-plane access source (CIDR) and the interfaces it applies to.
     Realized as always-on anti-lockout firewall rules so the pipeline never locks itself out."""
 
-    device = models.ForeignKey(
-        "dcim.Device", on_delete=models.CASCADE, related_name="management_acls"
-    )
+    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="management_acls")
     source_network = models.CharField(
         max_length=64, help_text="Source CIDR (e.g. 192.168.7.0/24) allowed management access."
     )
     interfaces = models.JSONField(
-        default=list, blank=True,
-        help_text='Interfaces the ACL applies to (e.g. ["wan", "lan"]). Empty = default wan+lan.'
+        default=list,
+        blank=True,
+        help_text='Interfaces the ACL applies to (e.g. ["wan", "lan"]). Empty = default wan+lan.',
     )
     description = models.CharField(max_length=200, blank=True)
 
@@ -352,7 +333,9 @@ class MSSClamp(NetBoxModel):
 
     device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="pf_mss_clamps")
     interface = models.OneToOneField(
-        "dcim.Interface", on_delete=models.CASCADE, related_name="pf_mss_clamp",
+        "dcim.Interface",
+        on_delete=models.CASCADE,
+        related_name="pf_mss_clamp",
         help_text="Interface of `device` the clamp applies to (one clamp per interface).",
     )
     mss = models.PositiveSmallIntegerField(
@@ -389,9 +372,7 @@ class ResolverZone(NetBoxModel):
         ordering = ("device", "zone")
         verbose_name = "Resolver zone"
         constraints = (
-            models.UniqueConstraint(
-                fields=("device", "zone"), name="%(app_label)s_%(class)s_unique_device_zone"
-            ),
+            models.UniqueConstraint(fields=("device", "zone"), name="%(app_label)s_%(class)s_unique_device_zone"),
         )
 
     def __str__(self):
@@ -407,7 +388,9 @@ class NATSettings(NetBoxModel):
 
     device = models.OneToOneField("dcim.Device", on_delete=models.CASCADE, related_name="pf_nat_settings")
     outbound_mode = models.CharField(
-        max_length=16, choices=OutboundNATModeChoices, blank=True,
+        max_length=16,
+        choices=OutboundNATModeChoices,
+        blank=True,
         help_text="Outbound NAT mode. Blank = leave the box's mode untouched.",
     )
     description = models.CharField(max_length=200, blank=True)

@@ -4,16 +4,31 @@ from django import forms
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from netbox_dns.models import Zone
 from utilities.forms.fields import (
-    DynamicModelChoiceField, DynamicModelMultipleChoiceField, TagFilterField,
+    DynamicModelChoiceField,
+    DynamicModelMultipleChoiceField,
+    TagFilterField,
 )
 from utilities.forms.rendering import FieldSet
 from .choices import (
-    AliasTypeChoices, DirectionChoices, FirewallActionChoices, GatewayTriggerChoices,
-    IPProtocolChoices, NATTypeChoices, OutboundNATModeChoices,
+    AliasTypeChoices,
+    DirectionChoices,
+    FirewallActionChoices,
+    GatewayTriggerChoices,
+    IPProtocolChoices,
+    NATTypeChoices,
+    OutboundNATModeChoices,
 )
 from .models import (
-    Alias, FirewallCategory, FirewallRule, Gateway, GatewayGroup, GatewayGroupMember, MSSClamp, NATRule,
-    NATSettings, ResolverZone,
+    Alias,
+    FirewallCategory,
+    FirewallRule,
+    Gateway,
+    GatewayGroup,
+    GatewayGroupMember,
+    MSSClamp,
+    NATRule,
+    NATSettings,
+    ResolverZone,
 )
 
 
@@ -32,9 +47,27 @@ class FirewallRuleForm(NetBoxModelForm):
         FieldSet("device", "sequence", "action", "disabled", "quick", name="Rule"),
         FieldSet("interface", "floating", "direction", "ipprotocol", "protocol", name="Binding"),
         FieldSet("source_type", "source", "source_alias", "source_invert", "source_port", name="Source"),
-        FieldSet("destination_type", "destination", "destination_alias", "destination_invert", "destination_port", name="Destination"),
-        FieldSet("gateway", "log", "statetype", "sched", "tcpflags", "icmptype", "reply_to",
-                 "tag", "tagged", "os", name="Advanced"),
+        FieldSet(
+            "destination_type",
+            "destination",
+            "destination_alias",
+            "destination_invert",
+            "destination_port",
+            name="Destination",
+        ),
+        FieldSet(
+            "gateway",
+            "log",
+            "statetype",
+            "sched",
+            "tcpflags",
+            "icmptype",
+            "reply_to",
+            "tag",
+            "tagged",
+            "os",
+            name="Advanced",
+        ),
         FieldSet("tracker", "uuid", "associated_rule_id", "advanced", name="Platform identity"),
         FieldSet("description", "tags", name="Misc"),
     )
@@ -42,12 +75,42 @@ class FirewallRuleForm(NetBoxModelForm):
     class Meta:
         model = FirewallRule
         fields = [
-            "device", "sequence", "action", "disabled", "quick", "interface", "floating",
-            "direction", "ipprotocol", "protocol", "source_type", "source", "source_alias",
-            "source_invert", "source_port", "destination_type", "destination",
-            "destination_alias", "destination_invert", "destination_port", "gateway", "log",
-            "statetype", "sched", "tcpflags", "icmptype", "reply_to", "tag", "tagged", "os",
-            "tracker", "uuid", "associated_rule_id", "advanced", "description", "tags",
+            "device",
+            "sequence",
+            "action",
+            "disabled",
+            "quick",
+            "interface",
+            "floating",
+            "direction",
+            "ipprotocol",
+            "protocol",
+            "source_type",
+            "source",
+            "source_alias",
+            "source_invert",
+            "source_port",
+            "destination_type",
+            "destination",
+            "destination_alias",
+            "destination_invert",
+            "destination_port",
+            "gateway",
+            "log",
+            "statetype",
+            "sched",
+            "tcpflags",
+            "icmptype",
+            "reply_to",
+            "tag",
+            "tagged",
+            "os",
+            "tracker",
+            "uuid",
+            "associated_rule_id",
+            "advanced",
+            "description",
+            "tags",
         ]
 
 
@@ -58,19 +121,49 @@ class NATRuleForm(NetBoxModelForm):
         FieldSet("device", "nat_type", "sequence", "disabled", "interface", name="Rule"),
         FieldSet("ipprotocol", "protocol", "source", "source_port", "destination", "destination_port", name="Match"),
         FieldSet("target", "local_port", "target_subnet", "external", "nat_port", name="Translation"),
-        FieldSet("static_nat_port", "nonat", "nordr", "nosync", "natreflection", "poolopts",
-                 "associated_rule_id", "advanced", name="Options"),
+        FieldSet(
+            "static_nat_port",
+            "nonat",
+            "nordr",
+            "nosync",
+            "natreflection",
+            "poolopts",
+            "associated_rule_id",
+            "advanced",
+            name="Options",
+        ),
         FieldSet("description", "tags", name="Misc"),
     )
 
     class Meta:
         model = NATRule
         fields = [
-            "device", "nat_type", "sequence", "disabled", "interface", "ipprotocol",
-            "protocol", "source", "source_port", "destination", "destination_port",
-            "target", "local_port", "target_subnet", "external", "nat_port",
-            "static_nat_port", "nonat", "nordr", "nosync", "natreflection", "poolopts",
-            "associated_rule_id", "advanced", "description", "tags",
+            "device",
+            "nat_type",
+            "sequence",
+            "disabled",
+            "interface",
+            "ipprotocol",
+            "protocol",
+            "source",
+            "source_port",
+            "destination",
+            "destination_port",
+            "target",
+            "local_port",
+            "target_subnet",
+            "external",
+            "nat_port",
+            "static_nat_port",
+            "nonat",
+            "nordr",
+            "nosync",
+            "natreflection",
+            "poolopts",
+            "associated_rule_id",
+            "advanced",
+            "description",
+            "tags",
         ]
 
 
@@ -115,7 +208,9 @@ class GatewayForm(NetBoxModelForm):
     device = DynamicModelChoiceField(queryset=Device.objects.all())
 
     fieldsets = (
-        FieldSet("device", "name", "interface", "ipprotocol", "address", "monitor_ip", "monitor_disable", name="Gateway"),
+        FieldSet(
+            "device", "name", "interface", "ipprotocol", "address", "monitor_ip", "monitor_disable", name="Gateway"
+        ),
         FieldSet("weight", "priority", "far_gateway", "default_gateway", "disabled", name="Options"),
         FieldSet("description", "tags", name="Misc"),
     )
@@ -123,8 +218,20 @@ class GatewayForm(NetBoxModelForm):
     class Meta:
         model = Gateway
         fields = [
-            "device", "name", "interface", "ipprotocol", "address", "monitor_ip", "monitor_disable", "weight",
-            "priority", "far_gateway", "default_gateway", "disabled", "description", "tags",
+            "device",
+            "name",
+            "interface",
+            "ipprotocol",
+            "address",
+            "monitor_ip",
+            "monitor_disable",
+            "weight",
+            "priority",
+            "far_gateway",
+            "default_gateway",
+            "disabled",
+            "description",
+            "tags",
         ]
 
 

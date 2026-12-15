@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """MSSClamp model + UI view tests against a real DB (no mocks): interface/device consistency,
 one clamp per interface, the MSS bounds, cascades, and the generic object views."""
+
 from dcim.choices import InterfaceTypeChoices
 from dcim.models import Interface
 from django.core.exceptions import ValidationError
@@ -86,9 +87,11 @@ class MSSClampViewTest(
     def setUpTestData(cls):
         device = create_test_device("fw1")
         ifaces = [make_interface(device, name) for name in ("igb0", "igb1", "igb2", "igb3")]
-        MSSClamp.objects.bulk_create([
-            MSSClamp(device=device, interface=ifaces[0], mss=1240),
-            MSSClamp(device=device, interface=ifaces[1], mss=1340),
-            MSSClamp(device=device, interface=ifaces[2], mss=1360),
-        ])
+        MSSClamp.objects.bulk_create(
+            [
+                MSSClamp(device=device, interface=ifaces[0], mss=1240),
+                MSSClamp(device=device, interface=ifaces[1], mss=1340),
+                MSSClamp(device=device, interface=ifaces[2], mss=1360),
+            ]
+        )
         cls.form_data = {"device": device.pk, "interface": ifaces[3].pk, "mss": 1400, "description": "new"}

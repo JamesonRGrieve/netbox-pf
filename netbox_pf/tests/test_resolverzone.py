@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """ResolverZone model + UI view tests against a real DB (no mocks): str/url, the reverse accessors,
 one assignment per (device, zone), cascades from both FKs, and the generic object views."""
+
 from django.db import transaction
 from django.db.utils import IntegrityError
 from django.test import TestCase

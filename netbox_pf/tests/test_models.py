@@ -1,12 +1,16 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Model tests against a real DB (no mocks): creation, str, constraints, FK behaviour."""
+
 from django.db import transaction
 from django.db.models import ProtectedError
 from django.db.utils import IntegrityError
 from django.test import TestCase
 from utilities.testing import create_test_device
 from netbox_pf.choices import (
-    AliasTypeChoices, EndpointTypeChoices, FirewallActionChoices, NATTypeChoices,
+    AliasTypeChoices,
+    EndpointTypeChoices,
+    FirewallActionChoices,
+    NATTypeChoices,
 )
 from netbox_pf.models import Alias, FirewallRule, NATRule
 
@@ -49,8 +53,11 @@ class FirewallRuleModelTest(TestCase):
     def test_alias_fk_and_protect(self):
         alias = Alias.objects.create(name="WG", type=AliasTypeChoices.PORT, content="51820")
         r = FirewallRule.objects.create(
-            device=self.device, sequence=2, action=FirewallActionChoices.PASS,
-            source_type=EndpointTypeChoices.ALIAS, source_alias=alias,
+            device=self.device,
+            sequence=2,
+            action=FirewallActionChoices.PASS,
+            source_type=EndpointTypeChoices.ALIAS,
+            source_alias=alias,
         )
         self.assertEqual(r.source_alias, alias)
         with self.assertRaises(ProtectedError), transaction.atomic():
@@ -59,12 +66,19 @@ class FirewallRuleModelTest(TestCase):
     def test_cross_platform_fields_roundtrip(self):
         """pfSense (tracker) and OPNsense (uuid) identities + the advanced JSON survive."""
         r1 = FirewallRule.objects.create(
-            device=self.device, sequence=10, action=FirewallActionChoices.PASS,
-            tracker="1700000000", advanced={"max-states": 500, "statetimeout": 30, "sloppy": True},
+            device=self.device,
+            sequence=10,
+            action=FirewallActionChoices.PASS,
+            tracker="1700000000",
+            advanced={"max-states": 500, "statetimeout": 30, "sloppy": True},
         )
         r2 = FirewallRule.objects.create(
-            device=self.device, sequence=11, action=FirewallActionChoices.BLOCK,
-            uuid="b1e2c3d4-0000-1111-2222-333344445555", tagged="trusted", os="Linux",
+            device=self.device,
+            sequence=11,
+            action=FirewallActionChoices.BLOCK,
+            uuid="b1e2c3d4-0000-1111-2222-333344445555",
+            tagged="trusted",
+            os="Linux",
         )
         r1.refresh_from_db()
         r2.refresh_from_db()
@@ -82,8 +96,12 @@ class NATRuleModelTest(TestCase):
 
     def test_create_str_url_color(self):
         n = NATRule.objects.create(
-            device=self.device, nat_type=NATTypeChoices.PORT_FORWARD, sequence=0,
-            interface="wan", target="192.0.2.10", local_port="443",
+            device=self.device,
+            nat_type=NATTypeChoices.PORT_FORWARD,
+            sequence=0,
+            interface="wan",
+            target="192.0.2.10",
+            local_port="443",
         )
         self.assertEqual(str(n), f"{self.device}: port_forward 0000")
         self.assertIn("/plugins/pf/nat-rules/", n.get_absolute_url())
