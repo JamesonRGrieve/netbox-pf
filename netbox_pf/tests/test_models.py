@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Model tests against a real DB (no mocks): creation, str, constraints, FK behaviour."""
 
+from typing import Any
+
 from django.db import transaction
 from django.db.models import ProtectedError
 from django.db.utils import IntegrityError
@@ -12,7 +14,11 @@ from netbox_pf.choices import (
     FirewallActionChoices,
     NATTypeChoices,
 )
-from netbox_pf.models import Alias, FirewallRule, NATRule
+from netbox_pf.models import Alias, FirewallCategory, FirewallRule, ManagementACL, NATRule
+
+
+def _mgr(model: type) -> Any:
+    return getattr(model, "objects")
 
 
 class AliasModelTest(TestCase):
@@ -114,3 +120,46 @@ class NATRuleModelTest(TestCase):
         # same sequence under a different nat_type is allowed
         other = NATRule.objects.create(device=self.device, nat_type=NATTypeChoices.PORT_FORWARD, sequence=0)
         self.assertEqual(other.sequence, 0)
+
+
+class FirewallCategoryModelTest(TestCase):
+    device: Any
+
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.device = create_test_device("fw-cat")
+
+    def test_create_str_url_and_defaults(self) -> None:
+        cat = _mgr(FirewallCategory).create(device=self.device, name="Ingress", color="ff0000")
+        cat.full_clean()
+        self.assertFalse(cat.auto)
+        self.assertEqual(str(cat), f"{self.device}: Ingress")
+        self.assertIn("/plugins/pf/categories/", cat.get_absolute_url())
+
+    def test_unique_name_per_device_and_cascade(self) -> None:
+        _mgr(FirewallCategory).create(device=self.device, name="DupCat")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            _mgr(FirewallCategory).create(device=self.device, name="DupCat")
+        self.device.delete()
+        self.assertFalse(_mgr(FirewallCategory).exists())
+
+
+class ManagementACLModelTest(TestCase):
+    device: Any
+
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.device = create_test_device("fw-mgmt")
+
+    def test_create_str_url_and_defaults(self) -> None:
+        acl = _mgr(ManagementACL).create(device=self.device, source_network="192.0.2.0/24", interfaces=["lan"])
+        acl.full_clean()
+        self.assertEqual(acl.interfaces, ["lan"])
+        self.assertEqual(str(acl), f"{self.device}: 192.0.2.0/24")
+
+    def test_unique_source_per_device_and_cascade(self) -> None:
+        _mgr(ManagementACL).create(device=self.device, source_network="198.51.100.0/24")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            _mgr(ManagementACL).create(device=self.device, source_network="198.51.100.0/24")
+        self.device.delete()
+        self.assertFalse(_mgr(ManagementACL).exists())
