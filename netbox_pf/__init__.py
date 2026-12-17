@@ -23,6 +23,7 @@ class NetBoxPFConfig(PluginConfig):
     base_url = "pf"
     min_version = "4.6.0"
     max_version = "4.6.99"
+    required_plugins = ("netbox_dns",)
 
 
 config = NetBoxPFConfig
