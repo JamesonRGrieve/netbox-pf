@@ -1,11 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Native pf/OPNsense firewall model. Each pf field is a real column → zero-loss SoT."""
 
+from typing import Any, ClassVar
+
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
+
 from .choices import (
     AliasTypeChoices,
     DirectionChoices,
@@ -38,7 +41,7 @@ class Alias(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["name"]
+        ordering = ("name",)
         verbose_name = "Firewall Alias"
         verbose_name_plural = "Firewall Aliases"
 
@@ -113,8 +116,8 @@ class FirewallRule(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["device", "sequence"]
-        unique_together = [["device", "sequence"]]
+        ordering = ("device", "sequence")
+        unique_together: ClassVar[Any] = [["device", "sequence"]]
         verbose_name = "Firewall Rule"
 
     def __str__(self):
@@ -170,8 +173,8 @@ class NATRule(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["device", "nat_type", "sequence"]
-        unique_together = [["device", "nat_type", "sequence"]]
+        ordering = ("device", "nat_type", "sequence")
+        unique_together: ClassVar[Any] = [["device", "nat_type", "sequence"]]
         verbose_name = "NAT Rule"
 
     def __str__(self):
@@ -212,9 +215,9 @@ class Gateway(NetBoxModel):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ["device", "name"]
+        ordering = ("device", "name")
         verbose_name = "Gateway"
-        unique_together = [["device", "name"]]
+        unique_together: ClassVar[Any] = [["device", "name"]]
 
     def __str__(self):
         return f"{self.device}: {self.name}"
@@ -232,9 +235,9 @@ class GatewayGroup(NetBoxModel):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ["device", "name"]
+        ordering = ("device", "name")
         verbose_name = "Gateway Group"
-        unique_together = [["device", "name"]]
+        unique_together: ClassVar[Any] = [["device", "name"]]
 
     def __str__(self):
         return f"{self.device}: {self.name}"
@@ -254,12 +257,12 @@ class FirewallCategory(NetBoxModel):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ["device", "name"]
+        ordering = ("device", "name")
         verbose_name = "Firewall Category"
         verbose_name_plural = "Firewall Categories"
-        constraints = [
-            models.UniqueConstraint(fields=["device", "name"], name="%(app_label)s_%(class)s_unique_device_name")
-        ]
+        constraints = (
+            models.UniqueConstraint(fields=["device", "name"], name="%(app_label)s_%(class)s_unique_device_name"),
+        )
 
     def __str__(self):
         return f"{self.device}: {self.name}"
@@ -278,9 +281,9 @@ class GatewayGroupMember(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["group", "tier"]
+        ordering = ("group", "tier")
         verbose_name = "Gateway Group Member"
-        unique_together = [["group", "gateway"]]
+        unique_together: ClassVar[Any] = [["group", "gateway"]]
 
     def __str__(self):
         return f"{self.group.name}: {self.gateway.name} (tier {self.tier})"
@@ -305,14 +308,14 @@ class ManagementACL(NetBoxModel):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ["device", "source_network"]
+        ordering = ("device", "source_network")
         verbose_name = "Management ACL"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["device", "source_network"],
                 name="netbox_pf_managementacl_unique_device_source",
             ),
-        ]
+        )
 
     def __str__(self):
         return f"{self.device}: {self.source_network}"

@@ -5,7 +5,7 @@ Composes the explicit CRUD mixins (not the GraphQL-inclusive APIViewTestCase) fo
 that ship no GraphQL type; MSSClamp and ResolverZone ship one and run the full APIViewTestCase.
 """
 
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from dcim.choices import InterfaceTypeChoices
 from dcim.models import Interface
@@ -34,13 +34,13 @@ _CRUD = (
 
 class AliasAPITest(*_CRUD):
     model = Alias
-    brief_fields = ["display", "id", "name", "type", "url"]
-    create_data = [
+    brief_fields: ClassVar[Any] = ["display", "id", "name", "type", "url"]
+    create_data: ClassVar[Any] = [
         {"name": "WebServers", "type": "host", "content": "192.0.2.10\n192.0.2.11"},
         {"name": "MgmtNets", "type": "network", "content": "10.0.0.0/8"},
         {"name": "HTTPPorts", "type": "port", "content": "80,443"},
     ]
-    bulk_update_data = {"description": "bulk-updated"}
+    bulk_update_data: ClassVar[Any] = {"description": "bulk-updated"}
 
     @classmethod
     def setUpTestData(cls):
@@ -55,8 +55,8 @@ class AliasAPITest(*_CRUD):
 
 class FirewallRuleAPITest(*_CRUD):
     model = FirewallRule
-    brief_fields = ["action", "device", "display", "id", "sequence", "url"]
-    bulk_update_data = {"log": True}
+    brief_fields: ClassVar[Any] = ["action", "device", "display", "id", "sequence", "url"]
+    bulk_update_data: ClassVar[Any] = {"log": True}
 
     @classmethod
     def setUpTestData(cls):
@@ -93,8 +93,8 @@ class FirewallRuleAPITest(*_CRUD):
 
 class NATRuleAPITest(*_CRUD):
     model = NATRule
-    brief_fields = ["device", "display", "id", "nat_type", "sequence", "url"]
-    bulk_update_data = {"disabled": True}
+    brief_fields: ClassVar[Any] = ["device", "display", "id", "nat_type", "sequence", "url"]
+    bulk_update_data: ClassVar[Any] = {"disabled": True}
 
     @classmethod
     def setUpTestData(cls):

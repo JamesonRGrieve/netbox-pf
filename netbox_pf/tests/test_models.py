@@ -8,6 +8,7 @@ from django.db.models import ProtectedError
 from django.db.utils import IntegrityError
 from django.test import TestCase
 from utilities.testing import create_test_device
+
 from netbox_pf.choices import (
     AliasTypeChoices,
     EndpointTypeChoices,
@@ -15,7 +16,6 @@ from netbox_pf.choices import (
     NATTypeChoices,
 )
 from netbox_pf.models import Alias, FirewallCategory, FirewallRule, ManagementACL, NATRule
-
 
 _OBJECTS = "objects"
 

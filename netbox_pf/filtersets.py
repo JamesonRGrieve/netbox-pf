@@ -4,6 +4,7 @@ from dcim.models import Device, Interface
 from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
 from netbox_dns.models import Zone
+
 from .choices import (
     AliasTypeChoices,
     EndpointTypeChoices,
@@ -32,7 +33,7 @@ class AliasFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = Alias
-        fields = ["id", "name", "type"]
+        fields = ("id", "name", "type")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(name__icontains=value) | Q(content__icontains=value) | Q(description__icontains=value))
@@ -69,7 +70,7 @@ class FirewallRuleFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = FirewallRule
-        fields = [
+        fields = (
             "id",
             "sequence",
             "action",
@@ -91,7 +92,7 @@ class FirewallRuleFilterSet(NetBoxModelFilterSet):
             "os",
             "tracker",
             "uuid",
-        ]
+        )
 
     def search(self, queryset, name, value):
         return queryset.filter(
@@ -119,7 +120,7 @@ class NATRuleFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = NATRule
-        fields = [
+        fields = (
             "id",
             "nat_type",
             "sequence",
@@ -131,7 +132,7 @@ class NATRuleFilterSet(NetBoxModelFilterSet):
             "destination",
             "target",
             "description",
-        ]
+        )
 
     def search(self, queryset, name, value):
         return queryset.filter(
@@ -153,7 +154,7 @@ class FirewallCategoryFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = FirewallCategory
-        fields = ["id", "name", "color", "auto"]
+        fields = ("id", "name", "color", "auto")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
@@ -169,7 +170,7 @@ class GatewayFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = Gateway
-        fields = ["id", "name", "interface", "address", "ipprotocol", "priority", "default_gateway", "disabled"]
+        fields = ("id", "name", "interface", "address", "ipprotocol", "priority", "default_gateway", "disabled")
 
     def search(self, queryset, name, value):
         return queryset.filter(
@@ -187,7 +188,7 @@ class GatewayGroupFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = GatewayGroup
-        fields = ["id", "name", "trigger"]
+        fields = ("id", "name", "trigger")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
@@ -203,7 +204,7 @@ class GatewayGroupMemberFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = GatewayGroupMember
-        fields = ["id", "tier"]
+        fields = ("id", "tier")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(group__name__icontains=value) | Q(gateway__name__icontains=value))
@@ -216,7 +217,7 @@ class ManagementACLFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ManagementACL
-        fields = ["id", "source_network"]
+        fields = ("id", "source_network")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(source_network__icontains=value) | Q(device__name__icontains=value))

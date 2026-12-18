@@ -3,6 +3,7 @@ from dcim.api.serializers import DeviceSerializer, InterfaceSerializer
 from netbox.api.serializers import NetBoxModelSerializer
 from netbox_dns.api.serializers import ZoneSerializer
 from rest_framework import serializers
+
 from ..models import (
     Alias,
     FirewallCategory,
@@ -23,7 +24,7 @@ class AliasSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = Alias
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -37,8 +38,8 @@ class AliasSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "name", "type"]
+        )
+        brief_fields = ("id", "url", "display", "name", "type")
 
 
 class FirewallRuleSerializer(NetBoxModelSerializer):
@@ -49,7 +50,7 @@ class FirewallRuleSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = FirewallRule
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -92,8 +93,8 @@ class FirewallRuleSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "device", "sequence", "action"]
+        )
+        brief_fields = ("id", "url", "display", "device", "sequence", "action")
 
 
 class NATRuleSerializer(NetBoxModelSerializer):
@@ -102,7 +103,7 @@ class NATRuleSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = NATRule
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -135,8 +136,8 @@ class NATRuleSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "device", "nat_type", "sequence"]
+        )
+        brief_fields = ("id", "url", "display", "device", "nat_type", "sequence")
 
 
 class GatewaySerializer(NetBoxModelSerializer):
@@ -145,7 +146,7 @@ class GatewaySerializer(NetBoxModelSerializer):
 
     class Meta:
         model = Gateway
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -166,8 +167,8 @@ class GatewaySerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "device", "name"]
+        )
+        brief_fields = ("id", "url", "display", "device", "name")
 
 
 class GatewayGroupSerializer(NetBoxModelSerializer):
@@ -176,7 +177,7 @@ class GatewayGroupSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = GatewayGroup
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -188,8 +189,8 @@ class GatewayGroupSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "device", "name"]
+        )
+        brief_fields = ("id", "url", "display", "device", "name")
 
 
 class FirewallCategorySerializer(NetBoxModelSerializer):
@@ -198,7 +199,7 @@ class FirewallCategorySerializer(NetBoxModelSerializer):
 
     class Meta:
         model = FirewallCategory
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -211,8 +212,8 @@ class FirewallCategorySerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "device", "name"]
+        )
+        brief_fields = ("id", "url", "display", "device", "name")
 
 
 class GatewayGroupMemberSerializer(NetBoxModelSerializer):
@@ -222,7 +223,7 @@ class GatewayGroupMemberSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = GatewayGroupMember
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -233,8 +234,8 @@ class GatewayGroupMemberSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "group", "gateway", "tier"]
+        )
+        brief_fields = ("id", "url", "display", "group", "gateway", "tier")
 
 
 class ManagementACLSerializer(NetBoxModelSerializer):
@@ -243,7 +244,7 @@ class ManagementACLSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ManagementACL
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -255,8 +256,8 @@ class ManagementACLSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "device", "source_network"]
+        )
+        brief_fields = ("id", "url", "display", "device", "source_network")
 
 
 class MSSClampSerializer(NetBoxModelSerializer):

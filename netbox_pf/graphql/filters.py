@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, Annotated
 
 import strawberry
@@ -19,13 +21,13 @@ __all__ = ("MSSClampFilter", "NATSettingsFilter", "ResolverZoneFilter")
 
 @strawberry_django.filter_type(MSSClamp, lookups=True)
 class MSSClampFilter(NetBoxModelFilter):
-    device: Annotated["DeviceFilter", strawberry.lazy("dcim.graphql.filters")] | None = strawberry_django.filter_field()
+    device: Annotated[DeviceFilter, strawberry.lazy("dcim.graphql.filters")] | None = strawberry_django.filter_field()
     device_id: ID | None = strawberry_django.filter_field()
-    interface: Annotated["InterfaceFilter", strawberry.lazy("dcim.graphql.filters")] | None = (
+    interface: Annotated[InterfaceFilter, strawberry.lazy("dcim.graphql.filters")] | None = (
         strawberry_django.filter_field()
     )
     interface_id: ID | None = strawberry_django.filter_field()
-    mss: Annotated["IntegerLookup", strawberry.lazy("netbox.graphql.filter_lookups")] | None = (
+    mss: Annotated[IntegerLookup, strawberry.lazy("netbox.graphql.filter_lookups")] | None = (
         strawberry_django.filter_field()
     )
     description: StrFilterLookup[str] | None = strawberry_django.filter_field()
@@ -33,9 +35,9 @@ class MSSClampFilter(NetBoxModelFilter):
 
 @strawberry_django.filter_type(ResolverZone, lookups=True)
 class ResolverZoneFilter(NetBoxModelFilter):
-    device: Annotated["DeviceFilter", strawberry.lazy("dcim.graphql.filters")] | None = strawberry_django.filter_field()
+    device: Annotated[DeviceFilter, strawberry.lazy("dcim.graphql.filters")] | None = strawberry_django.filter_field()
     device_id: ID | None = strawberry_django.filter_field()
-    zone: Annotated["NetBoxDNSZoneFilter", strawberry.lazy("netbox_dns.graphql.filters")] | None = (
+    zone: Annotated[NetBoxDNSZoneFilter, strawberry.lazy("netbox_dns.graphql.filters")] | None = (
         strawberry_django.filter_field()
     )
     zone_id: ID | None = strawberry_django.filter_field()
@@ -44,7 +46,7 @@ class ResolverZoneFilter(NetBoxModelFilter):
 
 @strawberry_django.filter_type(NATSettings, lookups=True)
 class NATSettingsFilter(NetBoxModelFilter):
-    device: Annotated["DeviceFilter", strawberry.lazy("dcim.graphql.filters")] | None = strawberry_django.filter_field()
+    device: Annotated[DeviceFilter, strawberry.lazy("dcim.graphql.filters")] | None = strawberry_django.filter_field()
     device_id: ID | None = strawberry_django.filter_field()
     outbound_mode: StrFilterLookup[str] | None = strawberry_django.filter_field()
     description: StrFilterLookup[str] | None = strawberry_django.filter_field()

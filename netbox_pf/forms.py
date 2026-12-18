@@ -9,6 +9,7 @@ from utilities.forms.fields import (
     TagFilterField,
 )
 from utilities.forms.rendering import FieldSet
+
 from .choices import (
     AliasTypeChoices,
     DirectionChoices,
@@ -35,7 +36,7 @@ from .models import (
 class AliasForm(NetBoxModelForm):
     class Meta:
         model = Alias
-        fields = ["name", "type", "content", "detail", "description", "advanced", "tags"]
+        fields = ("name", "type", "content", "detail", "description", "advanced", "tags")
 
 
 class FirewallRuleForm(NetBoxModelForm):
@@ -74,7 +75,7 @@ class FirewallRuleForm(NetBoxModelForm):
 
     class Meta:
         model = FirewallRule
-        fields = [
+        fields = (
             "device",
             "sequence",
             "action",
@@ -111,7 +112,7 @@ class FirewallRuleForm(NetBoxModelForm):
             "advanced",
             "description",
             "tags",
-        ]
+        )
 
 
 class NATRuleForm(NetBoxModelForm):
@@ -137,7 +138,7 @@ class NATRuleForm(NetBoxModelForm):
 
     class Meta:
         model = NATRule
-        fields = [
+        fields = (
             "device",
             "nat_type",
             "sequence",
@@ -164,7 +165,7 @@ class NATRuleForm(NetBoxModelForm):
             "advanced",
             "description",
             "tags",
-        ]
+        )
 
 
 class AliasFilterForm(NetBoxModelFilterSetForm):
@@ -201,7 +202,7 @@ class FirewallCategoryForm(NetBoxModelForm):
 
     class Meta:
         model = FirewallCategory
-        fields = ["device", "name", "color", "auto", "description", "tags"]
+        fields = ("device", "name", "color", "auto", "description", "tags")
 
 
 class GatewayForm(NetBoxModelForm):
@@ -217,7 +218,7 @@ class GatewayForm(NetBoxModelForm):
 
     class Meta:
         model = Gateway
-        fields = [
+        fields = (
             "device",
             "name",
             "interface",
@@ -232,7 +233,7 @@ class GatewayForm(NetBoxModelForm):
             "disabled",
             "description",
             "tags",
-        ]
+        )
 
 
 class GatewayGroupForm(NetBoxModelForm):
@@ -240,7 +241,7 @@ class GatewayGroupForm(NetBoxModelForm):
 
     class Meta:
         model = GatewayGroup
-        fields = ["device", "name", "trigger", "description", "tags"]
+        fields = ("device", "name", "trigger", "description", "tags")
 
 
 class GatewayGroupMemberForm(NetBoxModelForm):
@@ -249,7 +250,7 @@ class GatewayGroupMemberForm(NetBoxModelForm):
 
     class Meta:
         model = GatewayGroupMember
-        fields = ["group", "gateway", "tier", "tags"]
+        fields = ("group", "gateway", "tier", "tags")
 
 
 class FirewallCategoryFilterForm(NetBoxModelFilterSetForm):

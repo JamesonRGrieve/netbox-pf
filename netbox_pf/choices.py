@@ -8,21 +8,21 @@ class FirewallActionChoices(ChoiceSet):
     PASS = "pass"
     BLOCK = "block"
     REJECT = "reject"
-    CHOICES = [(PASS, "Pass", "green"), (BLOCK, "Block", "red"), (REJECT, "Reject", "orange")]
+    CHOICES = ((PASS, "Pass", "green"), (BLOCK, "Block", "red"), (REJECT, "Reject", "orange"))
 
 
 class DirectionChoices(ChoiceSet):
     IN = "in"
     OUT = "out"
     ANY = "any"
-    CHOICES = [(IN, "In"), (OUT, "Out"), (ANY, "Any")]
+    CHOICES = ((IN, "In"), (OUT, "Out"), (ANY, "Any"))
 
 
 class IPProtocolChoices(ChoiceSet):
     INET = "inet"
     INET6 = "inet6"
     INET46 = "inet46"
-    CHOICES = [(INET, "IPv4"), (INET6, "IPv6"), (INET46, "IPv4+IPv6")]
+    CHOICES = ((INET, "IPv4"), (INET6, "IPv6"), (INET46, "IPv4+IPv6"))
 
 
 class EndpointTypeChoices(ChoiceSet):
@@ -35,7 +35,7 @@ class EndpointTypeChoices(ChoiceSet):
     SELF = "self"  # (self) — the firewall itself
     INTERFACE = "interface"  # an interface's subnet ("lan net")
     INTERFACE_IP = "interface_ip"  # an interface's address ("lan address" / "wanip")
-    CHOICES = [
+    CHOICES = (
         (ANY, "Any"),
         (NETWORK, "Network (CIDR)"),
         (ADDRESS, "Address (host)"),
@@ -43,7 +43,7 @@ class EndpointTypeChoices(ChoiceSet):
         (SELF, "(self)"),
         (INTERFACE, "Interface net"),
         (INTERFACE_IP, "Interface IP"),
-    ]
+    )
 
 
 class NATTypeChoices(ChoiceSet):
@@ -52,11 +52,11 @@ class NATTypeChoices(ChoiceSet):
     PORT_FORWARD = "port_forward"
     OUTBOUND = "outbound"
     ONE_TO_ONE = "one_to_one"
-    CHOICES = [
+    CHOICES = (
         (PORT_FORWARD, "Port forward", "blue"),
         (OUTBOUND, "Outbound", "purple"),
         (ONE_TO_ONE, "1:1", "cyan"),
-    ]
+    )
 
 
 class AliasTypeChoices(ChoiceSet):
@@ -74,7 +74,7 @@ class AliasTypeChoices(ChoiceSet):
     DYNIPV6HOST = "dynipv6host"
     EXTERNAL = "external"
     INTERNAL = "internal"
-    CHOICES = [
+    CHOICES = (
         (HOST, "Host(s)"),
         (NETWORK, "Network(s)"),
         (NETWORKGROUP, "Network group"),
@@ -87,7 +87,7 @@ class AliasTypeChoices(ChoiceSet):
         (DYNIPV6HOST, "Dynamic IPv6 host"),
         (EXTERNAL, "External"),
         (INTERNAL, "Internal"),
-    ]
+    )
 
 
 class GatewayTriggerChoices(ChoiceSet):
@@ -97,12 +97,12 @@ class GatewayTriggerChoices(ChoiceSet):
     DOWNLOSS = "downloss"
     DOWNLATENCY = "downlatency"
     DOWNLOSSLATENCY = "downlosslatency"
-    CHOICES = [
+    CHOICES = (
         (DOWN, "Member down"),
         (DOWNLOSS, "Packet loss"),
         (DOWNLATENCY, "High latency"),
         (DOWNLOSSLATENCY, "Packet loss or high latency"),
-    ]
+    )
 
 
 class OutboundNATModeChoices(ChoiceSet):
@@ -112,9 +112,9 @@ class OutboundNATModeChoices(ChoiceSet):
     HYBRID = "hybrid"
     ADVANCED = "advanced"
     DISABLED = "disabled"
-    CHOICES = [
+    CHOICES = (
         (AUTOMATIC, "Automatic", "green"),
         (HYBRID, "Hybrid", "blue"),
         (ADVANCED, "Advanced (manual)", "purple"),
         (DISABLED, "Disabled", "gray"),
-    ]
+    )
