@@ -21,6 +21,9 @@ def _mgr(model: type) -> Any:
     return getattr(model, "objects")
 
 
+_tx: Any = transaction
+
+
 class AliasModelTest(TestCase):
     def test_create_str_and_url(self):
         a = Alias.objects.create(name="WebServers", type=AliasTypeChoices.HOST, content="192.0.2.10")
@@ -138,7 +141,7 @@ class FirewallCategoryModelTest(TestCase):
 
     def test_unique_name_per_device_and_cascade(self) -> None:
         _mgr(FirewallCategory).create(device=self.device, name="DupCat")
-        with self.assertRaises(IntegrityError), transaction.atomic():
+        with self.assertRaises(IntegrityError), _tx.atomic():
             _mgr(FirewallCategory).create(device=self.device, name="DupCat")
         self.device.delete()
         self.assertFalse(_mgr(FirewallCategory).exists())
@@ -159,7 +162,7 @@ class ManagementACLModelTest(TestCase):
 
     def test_unique_source_per_device_and_cascade(self) -> None:
         _mgr(ManagementACL).create(device=self.device, source_network="198.51.100.0/24")
-        with self.assertRaises(IntegrityError), transaction.atomic():
+        with self.assertRaises(IntegrityError), _tx.atomic():
             _mgr(ManagementACL).create(device=self.device, source_network="198.51.100.0/24")
         self.device.delete()
         self.assertFalse(_mgr(ManagementACL).exists())
