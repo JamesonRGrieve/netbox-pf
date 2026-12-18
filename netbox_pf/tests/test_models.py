@@ -17,8 +17,11 @@ from netbox_pf.choices import (
 from netbox_pf.models import Alias, FirewallCategory, FirewallRule, ManagementACL, NATRule
 
 
+_OBJECTS = "objects"
+
+
 def _mgr(model: type) -> Any:
-    return getattr(model, "objects")
+    return getattr(model, _OBJECTS)
 
 
 _tx: Any = transaction
