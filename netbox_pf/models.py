@@ -41,7 +41,7 @@ class Alias(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("name",)
+        ordering: ClassVar[list[str]] = ["name"]
         verbose_name = "Firewall Alias"
         verbose_name_plural = "Firewall Aliases"
 
@@ -116,7 +116,7 @@ class FirewallRule(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("device", "sequence")
+        ordering: ClassVar[list[str]] = ["device", "sequence"]
         unique_together: ClassVar[Any] = [["device", "sequence"]]
         verbose_name = "Firewall Rule"
 
@@ -173,7 +173,7 @@ class NATRule(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("device", "nat_type", "sequence")
+        ordering: ClassVar[list[str]] = ["device", "nat_type", "sequence"]
         unique_together: ClassVar[Any] = [["device", "nat_type", "sequence"]]
         verbose_name = "NAT Rule"
 
@@ -215,7 +215,7 @@ class Gateway(NetBoxModel):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ("device", "name")
+        ordering: ClassVar[list[str]] = ["device", "name"]
         verbose_name = "Gateway"
         unique_together: ClassVar[Any] = [["device", "name"]]
 
@@ -235,7 +235,7 @@ class GatewayGroup(NetBoxModel):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ("device", "name")
+        ordering: ClassVar[list[str]] = ["device", "name"]
         verbose_name = "Gateway Group"
         unique_together: ClassVar[Any] = [["device", "name"]]
 
@@ -257,7 +257,7 @@ class FirewallCategory(NetBoxModel):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ("device", "name")
+        ordering: ClassVar[list[str]] = ["device", "name"]
         verbose_name = "Firewall Category"
         verbose_name_plural = "Firewall Categories"
         constraints = (
@@ -281,7 +281,7 @@ class GatewayGroupMember(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("group", "tier")
+        ordering: ClassVar[list[str]] = ["group", "tier"]
         verbose_name = "Gateway Group Member"
         unique_together: ClassVar[Any] = [["group", "gateway"]]
 
@@ -308,7 +308,7 @@ class ManagementACL(NetBoxModel):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ("device", "source_network")
+        ordering: ClassVar[list[str]] = ["device", "source_network"]
         verbose_name = "Management ACL"
         constraints = (
             models.UniqueConstraint(
