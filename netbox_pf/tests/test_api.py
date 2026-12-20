@@ -24,7 +24,7 @@ class _PluginAPI:
     """Plugin API views live under the `plugins-api:` namespace. A plain mixin, not a TestCase,
     so the runner never collects it as a model-less test class."""
 
-    view_namespace = "plugins-api:netbox_pf"
+    view_namespace: ClassVar[str] = "plugins-api:netbox_pf"
 
 
 class AliasAPITest(

@@ -49,7 +49,7 @@ class NATSettingsModelTest(TestCase):
 
 
 class _PluginAPI:
-    view_namespace = "plugins-api:netbox_pf"
+    view_namespace: str = "plugins-api:netbox_pf"
 
 
 class NATSettingsAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):

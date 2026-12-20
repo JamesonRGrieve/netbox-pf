@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
     from django.db.models import Model
+    from netbox_dns.models import Zone
 
 from dcim.models import Device
 from django.db import transaction
@@ -20,6 +21,8 @@ from netbox_pf.tests.factories import make_zone
 
 
 class ResolverZoneModelTest(TestCase):
+    mgmt: Zone
+    lan: Zone
     device: Device
 
     @classmethod

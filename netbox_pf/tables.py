@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
 import django_tables2 as tables
 from django.db.models import Model
@@ -23,7 +24,7 @@ from .models import (
 
 
 class AliasTable(NetBoxTable):
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:alias_list")
 
     class Meta(NetBoxTable.Meta):
@@ -46,7 +47,7 @@ class AliasTable(NetBoxTable):
 
 class FirewallRuleTable(NetBoxTable):
     device: tables.Column = tables.Column(linkify=True)
-    sequence = tables.Column(linkify=True)
+    sequence: Any = tables.Column(linkify=True)
     action: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
     source_alias: tables.Column = tables.Column(linkify=True)
     destination_alias: tables.Column = tables.Column(linkify=True)
@@ -162,7 +163,7 @@ class NATRuleTable(NetBoxTable):
 
 class FirewallCategoryTable(NetBoxTable):
     device: tables.Column = tables.Column(linkify=True)
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:firewallcategory_list")
 
     class Meta(NetBoxTable.Meta):
@@ -184,7 +185,7 @@ class FirewallCategoryTable(NetBoxTable):
 
 class GatewayTable(NetBoxTable):
     device: tables.Column = tables.Column(linkify=True)
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:gateway_list")
 
     class Meta(NetBoxTable.Meta):
@@ -214,7 +215,7 @@ class GatewayTable(NetBoxTable):
 
 class GatewayGroupTable(NetBoxTable):
     device: tables.Column = tables.Column(linkify=True)
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:gatewaygroup_list")
 
     class Meta(NetBoxTable.Meta):

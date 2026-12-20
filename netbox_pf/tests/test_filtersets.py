@@ -6,6 +6,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
 
 if TYPE_CHECKING:
+    from netbox_dns.models import Zone
     from utilities.querysets import RestrictedQuerySet
 
 from dcim.choices import InterfaceTypeChoices
@@ -198,6 +199,8 @@ class MSSClampFilterSetTest(TestCase):
 
 
 class ResolverZoneFilterSetTest(TestCase, ChangeLoggedFilterSetTests):
+    mgmt: Zone
+    lan: Zone
     house: Device
     shop: Device
 
