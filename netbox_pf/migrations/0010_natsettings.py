@@ -1,22 +1,29 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """NATSettings: a firewall's device-wide NAT settings (outbound NAT mode), the typed home of the
 pf_outbound_nat_mode device custom field (N1, card 593)."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django.db.models.deletion
 import netbox.models.deletion
 import taggit.managers
 import utilities.json
 from django.db import migrations, models
 
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
+
 
 class Migration(migrations.Migration):
 
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("dcim", "0234_cablepath_nodes_index"),
         ("extras", "0138_customfieldchoiceset_choice_colors"),
         ("netbox_pf", "0009_resolverzone"),
     ]
 
-    operations = [
+    operations: list[Operation] = [
         migrations.CreateModel(
             name="NATSettings",
             fields=[

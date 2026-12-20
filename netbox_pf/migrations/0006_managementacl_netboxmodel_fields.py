@@ -2,20 +2,27 @@
 # 0005 hand-created ManagementACL without the NetBoxModel base fields —
 # any full-field SELECT then explodes on the missing custom_field_data
 # column (first hit: the lab sandboxify deletion cascade, 2026-08-20).
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import taggit.managers
 from django.db import migrations, models
 
 import utilities.json
 
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
+
 
 class Migration(migrations.Migration):
 
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("extras", "0001_initial"),
         ("netbox_pf", "0005_managementacl"),
     ]
 
-    operations = [
+    operations: list[Operation] = [
         migrations.AddField(
             model_name="managementacl",
             name="custom_field_data",

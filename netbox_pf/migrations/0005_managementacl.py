@@ -1,16 +1,23 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django.db.models.deletion
 from django.db import migrations, models
+
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
 
 
 class Migration(migrations.Migration):
 
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("dcim", "0001_initial"),
         ("netbox_pf", "0004_firewallcategory"),
     ]
 
-    operations = [
+    operations: list[Operation] = [
         migrations.CreateModel(
             name="ManagementACL",
             fields=[

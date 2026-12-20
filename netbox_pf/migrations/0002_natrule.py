@@ -1,20 +1,27 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Hand-authored (NetBox disables makemigrations in production). Verify with:
 #   python manage.py makemigrations netbox_pf --check --dry-run   (on a dev/ephemeral NetBox)
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django.core.validators
 import django.db.models.deletion
 import taggit.managers
 import utilities.json
 from django.db import migrations, models
 
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
+
 
 class Migration(migrations.Migration):
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("dcim", "0001_initial"),
         ("extras", "0001_initial"),
         ("netbox_pf", "0001_initial"),
     ]
-    operations = [
+    operations: list[Operation] = [
         migrations.CreateModel(
             name="NATRule",
             fields=[
