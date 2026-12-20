@@ -244,6 +244,7 @@ class Gateway(NetBoxModel):
     device: models.ForeignKey[Any] = models.ForeignKey(
         "dcim.Device", on_delete=models.CASCADE, related_name="pf_gateways"
     )
+    device_id: int
     name: models.CharField[str] = models.CharField(max_length=64)
     interface: models.CharField[str] = models.CharField(
         max_length=64, help_text="pf interface the gateway is reached on."
@@ -297,6 +298,7 @@ class GatewayGroup(NetBoxModel):
     device: models.ForeignKey[Any] = models.ForeignKey(
         "dcim.Device", on_delete=models.CASCADE, related_name="pf_gateway_groups"
     )
+    device_id: int
     name: models.CharField[str] = models.CharField(max_length=64)
     trigger: models.CharField[str] = models.CharField(
         max_length=20, choices=GatewayTriggerChoices, default=GatewayTriggerChoices.DOWN
@@ -348,9 +350,11 @@ class GatewayGroupMember(NetBoxModel):
     group: models.ForeignKey[GatewayGroup] = models.ForeignKey(
         GatewayGroup, on_delete=models.CASCADE, related_name="members"
     )
+    group_id: int
     gateway: models.ForeignKey[Gateway] = models.ForeignKey(
         Gateway, on_delete=models.PROTECT, related_name="group_memberships"
     )
+    gateway_id: int
     tier: models.PositiveSmallIntegerField[int] = models.PositiveSmallIntegerField(
         default=1, validators=[MinValueValidator(1)], help_text="Failover tier; lower is preferred."
     )
