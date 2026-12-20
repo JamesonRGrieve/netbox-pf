@@ -126,7 +126,7 @@ class FirewallRule(NetBoxModel):
     def get_absolute_url(self):
         return reverse("plugins:netbox_pf:firewallrule", args=[self.pk])
 
-    def get_action_color(self):
+    def get_action_color(self) -> str | None:
         return FirewallActionChoices.colors.get(self.action)
 
 
@@ -183,7 +183,7 @@ class NATRule(NetBoxModel):
     def get_absolute_url(self):
         return reverse("plugins:netbox_pf:natrule", args=[self.pk])
 
-    def get_nat_type_color(self):
+    def get_nat_type_color(self) -> str | None:
         return NATTypeChoices.colors.get(self.nat_type)
 
 
@@ -409,5 +409,5 @@ class NATSettings(NetBoxModel):
     def get_absolute_url(self):
         return reverse("plugins:netbox_pf:natsettings", args=[self.pk])
 
-    def get_outbound_mode_color(self):
+    def get_outbound_mode_color(self) -> str | None:
         return OutboundNATModeChoices.colors.get(self.outbound_mode)

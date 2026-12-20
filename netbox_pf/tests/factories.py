@@ -4,7 +4,7 @@
 from netbox_dns.models import NameServer, Zone
 
 
-def make_zone(name):
+def make_zone(name: str) -> Zone:
     """A real netbox_dns Zone: it needs an SOA MNAME nameserver and an SOA RNAME; the view, TTL and
     numeric SOA fields default from the plugin config on save."""
     ns, _ = NameServer.objects.get_or_create(name="ns1.example.net")

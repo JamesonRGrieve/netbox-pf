@@ -3,7 +3,7 @@
 one clamp per interface, the MSS bounds, cascades, and the generic object views."""
 
 from dcim.choices import InterfaceTypeChoices
-from dcim.models import Interface
+from dcim.models import Device, Interface
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.utils import IntegrityError
@@ -13,7 +13,7 @@ from utilities.testing import ViewTestCases, create_test_device
 from netbox_pf.models import MSS_MAX, MSS_MIN, MSSClamp
 
 
-def make_interface(device, name, kind=InterfaceTypeChoices.TYPE_1GE_FIXED):
+def make_interface(device: Device, name: str, kind: str = InterfaceTypeChoices.TYPE_1GE_FIXED) -> Interface:
     return Interface.objects.create(device=device, name=name, type=kind)
 
 

@@ -1,9 +1,16 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
 import django_filters
 from dcim.models import Device, Interface
 from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
 from netbox_dns.models import Zone
+
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
 
 from .choices import (
     AliasTypeChoices,
@@ -35,7 +42,7 @@ class AliasFilterSet(NetBoxModelFilterSet):
         model = Alias
         fields = ("id", "name", "type")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(content__icontains=value) | Q(description__icontains=value))
 
 
@@ -94,7 +101,7 @@ class FirewallRuleFilterSet(NetBoxModelFilterSet):
             "uuid",
         )
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(description__icontains=value)
             | Q(interface__icontains=value)
@@ -134,7 +141,7 @@ class NATRuleFilterSet(NetBoxModelFilterSet):
             "description",
         )
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(description__icontains=value)
             | Q(interface__icontains=value)
@@ -156,7 +163,7 @@ class FirewallCategoryFilterSet(NetBoxModelFilterSet):
         model = FirewallCategory
         fields = ("id", "name", "color", "auto")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
 
 
@@ -172,7 +179,7 @@ class GatewayFilterSet(NetBoxModelFilterSet):
         model = Gateway
         fields = ("id", "name", "interface", "address", "ipprotocol", "priority", "default_gateway", "disabled")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(name__icontains=value) | Q(interface__icontains=value) | Q(description__icontains=value)
         )
@@ -190,7 +197,7 @@ class GatewayGroupFilterSet(NetBoxModelFilterSet):
         model = GatewayGroup
         fields = ("id", "name", "trigger")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
 
 
@@ -206,7 +213,7 @@ class GatewayGroupMemberFilterSet(NetBoxModelFilterSet):
         model = GatewayGroupMember
         fields = ("id", "tier")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(group__name__icontains=value) | Q(gateway__name__icontains=value))
 
 
@@ -219,7 +226,7 @@ class ManagementACLFilterSet(NetBoxModelFilterSet):
         model = ManagementACL
         fields = ("id", "source_network")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(source_network__icontains=value) | Q(device__name__icontains=value))
 
 
@@ -238,7 +245,7 @@ class MSSClampFilterSet(NetBoxModelFilterSet):
         model = MSSClamp
         fields = ("id", "mss", "description")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(interface__name__icontains=value) | Q(device__name__icontains=value) | Q(description__icontains=value)
         )
@@ -262,7 +269,7 @@ class ResolverZoneFilterSet(NetBoxModelFilterSet):
         model = ResolverZone
         fields = ("id", "description")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(zone__name__icontains=value) | Q(device__name__icontains=value) | Q(description__icontains=value)
         )
@@ -281,5 +288,5 @@ class NATSettingsFilterSet(NetBoxModelFilterSet):
         model = NATSettings
         fields = ("id", "description")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(device__name__icontains=value) | Q(description__icontains=value))
