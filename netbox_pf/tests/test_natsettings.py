@@ -1,6 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """NATSettings model, REST/GraphQL API and filterset tests against a real DB (no mocks)."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.db.models import Model
+
 from typing import ClassVar
 
 from django.core.exceptions import ValidationError
@@ -45,7 +52,7 @@ class _PluginAPI:
 
 
 class NATSettingsAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
-    model = NATSettings
+    model: type[Model] = NATSettings
     graphql_base_name = "netbox_pf_nat_settings"
     brief_fields: ClassVar[list[str]] = ["device", "display", "id", "outbound_mode", "url"]
     bulk_update_data: ClassVar[dict[str, str]] = {"description": "bulk-updated"}
@@ -78,7 +85,7 @@ class NATSettingsViewTest(
     ViewTestCases.ListObjectsViewTestCase,
     ViewTestCases.BulkDeleteObjectsViewTestCase,
 ):
-    model = NATSettings
+    model: type[Model] = NATSettings
 
     def _get_base_url(self):
         return "plugins:netbox_pf:natsettings_{}"

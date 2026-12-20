@@ -5,6 +5,13 @@ Composes the explicit CRUD mixins (not the GraphQL-inclusive APIViewTestCase) fo
 that ship no GraphQL type; MSSClamp and ResolverZone ship one and run the full APIViewTestCase.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.db.models import Model
+
 from typing import Any, ClassVar
 
 from dcim.choices import InterfaceTypeChoices
@@ -30,7 +37,7 @@ class AliasAPITest(
     APIViewTestCases.UpdateObjectViewTestCase,
     APIViewTestCases.DeleteObjectViewTestCase,
 ):
-    model = Alias
+    model: type[Model] = Alias
     brief_fields: ClassVar[Any] = ["display", "id", "name", "type", "url"]
     create_data: ClassVar[Any] = [
         {"name": "WebServers", "type": "host", "content": "192.0.2.10\n192.0.2.11"},
@@ -58,7 +65,7 @@ class FirewallRuleAPITest(
     APIViewTestCases.UpdateObjectViewTestCase,
     APIViewTestCases.DeleteObjectViewTestCase,
 ):
-    model = FirewallRule
+    model: type[Model] = FirewallRule
     brief_fields: ClassVar[Any] = ["action", "device", "display", "id", "sequence", "url"]
     bulk_update_data: ClassVar[Any] = {"log": True}
 
@@ -103,7 +110,7 @@ class NATRuleAPITest(
     APIViewTestCases.UpdateObjectViewTestCase,
     APIViewTestCases.DeleteObjectViewTestCase,
 ):
-    model = NATRule
+    model: type[Model] = NATRule
     brief_fields: ClassVar[Any] = ["device", "display", "id", "nat_type", "sequence", "url"]
     bulk_update_data: ClassVar[Any] = {"disabled": True}
 
@@ -172,7 +179,7 @@ class NATRuleAPITest(
 
 
 class MSSClampAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
-    model = MSSClamp
+    model: type[Model] = MSSClamp
     graphql_base_name = "netbox_pf_mss_clamp"
     brief_fields: ClassVar[list[str]] = ["device", "display", "id", "interface", "mss", "url"]
     bulk_update_data: ClassVar[dict[str, str]] = {"description": "bulk-updated"}
@@ -217,7 +224,7 @@ class MSSClampAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
 
 
 class ResolverZoneAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
-    model = ResolverZone
+    model: type[Model] = ResolverZone
     graphql_base_name = "netbox_pf_resolver_zone"
     brief_fields: ClassVar[list[str]] = ["device", "display", "id", "url", "zone"]
     bulk_update_data: ClassVar[dict[str, str]] = {"description": "bulk-updated"}

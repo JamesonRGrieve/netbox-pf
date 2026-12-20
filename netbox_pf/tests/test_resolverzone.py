@@ -2,6 +2,13 @@
 """ResolverZone model + UI view tests against a real DB (no mocks): str/url, the reverse accessors,
 one assignment per (device, zone), cascades from both FKs, and the generic object views."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.db.models import Model
+
 from django.db import transaction
 from django.db.utils import IntegrityError
 from django.test import TestCase
@@ -65,7 +72,7 @@ class ResolverZoneViewTest(
     ViewTestCases.ListObjectsViewTestCase,
     ViewTestCases.BulkDeleteObjectsViewTestCase,
 ):
-    model = ResolverZone
+    model: type[Model] = ResolverZone
 
     def _get_base_url(self):
         return "plugins:netbox_pf:resolverzone_{}"

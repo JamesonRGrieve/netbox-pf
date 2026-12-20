@@ -47,7 +47,7 @@ class FirewallRuleForm(NetBoxModelForm):
     source_alias: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Alias.objects.all(), required=False)
     destination_alias: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Alias.objects.all(), required=False)
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("device", "sequence", "action", "disabled", "quick", name="Rule"),
         FieldSet("interface", "floating", "direction", "ipprotocol", "protocol", name="Binding"),
         FieldSet("source_type", "source", "source_alias", "source_invert", "source_port", name="Source"),
@@ -121,7 +121,7 @@ class FirewallRuleForm(NetBoxModelForm):
 class NATRuleForm(NetBoxModelForm):
     device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("device", "nat_type", "sequence", "disabled", "interface", name="Rule"),
         FieldSet("ipprotocol", "protocol", "source", "source_port", "destination", "destination_port", name="Match"),
         FieldSet("target", "local_port", "target_subnet", "external", "nat_port", name="Translation"),
@@ -202,7 +202,7 @@ class FirewallRuleFilterForm(NetBoxModelFilterSetForm):
 class FirewallCategoryForm(NetBoxModelForm):
     device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("device", "name", "color", "auto", name="Category"),
         FieldSet("description", "tags", name="Misc"),
     )
@@ -215,7 +215,7 @@ class FirewallCategoryForm(NetBoxModelForm):
 class GatewayForm(NetBoxModelForm):
     device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet(
             "device", "name", "interface", "ipprotocol", "address", "monitor_ip", "monitor_disable", name="Gateway"
         ),
@@ -305,7 +305,7 @@ class MSSClampForm(NetBoxModelForm):
         queryset=Interface.objects.all(), query_params={"device_id": "$device"}
     )
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("device", "interface", "mss", "description", name="MSS clamp"),
         FieldSet("tags", name="Misc"),
     )
@@ -331,7 +331,7 @@ class ResolverZoneForm(NetBoxModelForm):
     device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
     zone: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Zone.objects.all())
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("device", "zone", "description", name="Resolver zone"),
         FieldSet("tags", name="Misc"),
     )
@@ -355,7 +355,7 @@ class ResolverZoneFilterForm(NetBoxModelFilterSetForm):
 class NATSettingsForm(NetBoxModelForm):
     device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("device", "outbound_mode", "description", name="NAT settings"),
         FieldSet("tags", name="Misc"),
     )

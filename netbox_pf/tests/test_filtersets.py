@@ -1,6 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """FilterSet tests against a real DB (no mocks)."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, ClassVar
+
+if TYPE_CHECKING:
+    from utilities.querysets import RestrictedQuerySet
+
 from dcim.choices import InterfaceTypeChoices
 from dcim.models import Interface
 from django.test import TestCase
@@ -24,7 +31,7 @@ from netbox_pf.tests.factories import make_zone
 
 
 class AliasFilterSetTest(TestCase):
-    queryset = Alias.objects.all()
+    queryset: RestrictedQuerySet[Alias, Alias] = Alias.objects.all()
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -45,7 +52,7 @@ class AliasFilterSetTest(TestCase):
 
 
 class FirewallRuleFilterSetTest(TestCase):
-    queryset = FirewallRule.objects.all()
+    queryset: RestrictedQuerySet[FirewallRule, FirewallRule] = FirewallRule.objects.all()
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -116,7 +123,7 @@ class FirewallRuleFilterSetTest(TestCase):
 
 
 class NATRuleFilterSetTest(TestCase):
-    queryset = NATRule.objects.all()
+    queryset: RestrictedQuerySet[NATRule, NATRule] = NATRule.objects.all()
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -139,7 +146,7 @@ class NATRuleFilterSetTest(TestCase):
 
 
 class MSSClampFilterSetTest(TestCase):
-    queryset = MSSClamp.objects.all()
+    queryset: RestrictedQuerySet[MSSClamp, MSSClamp] = MSSClamp.objects.all()
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -179,7 +186,7 @@ class MSSClampFilterSetTest(TestCase):
 
 
 class ResolverZoneFilterSetTest(TestCase, ChangeLoggedFilterSetTests):
-    queryset = ResolverZone.objects.all()
+    queryset: ClassVar[RestrictedQuerySet[ResolverZone, ResolverZone]] = ResolverZone.objects.all()
     filterset = ResolverZoneFilterSet
 
     @classmethod

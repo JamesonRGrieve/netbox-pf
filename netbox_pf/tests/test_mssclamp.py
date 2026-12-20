@@ -2,6 +2,13 @@
 """MSSClamp model + UI view tests against a real DB (no mocks): interface/device consistency,
 one clamp per interface, the MSS bounds, cascades, and the generic object views."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.db.models import Model
+
 from typing import Any, cast
 
 from dcim.choices import InterfaceTypeChoices
@@ -80,7 +87,7 @@ class MSSClampViewTest(
     ViewTestCases.ListObjectsViewTestCase,
     ViewTestCases.BulkDeleteObjectsViewTestCase,
 ):
-    model = MSSClamp
+    model: type[Model] = MSSClamp
 
     def _get_base_url(self):
         return "plugins:netbox_pf:mssclamp_{}"

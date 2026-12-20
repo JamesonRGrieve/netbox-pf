@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 
@@ -25,7 +27,7 @@ class AliasTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = Alias
-        fields = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "name",
@@ -38,7 +40,7 @@ class AliasTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = ("name", "type", "description")
+        default_columns: Sequence[str] = ("name", "type", "description")
 
 
 class FirewallRuleTable(NetBoxTable):
@@ -51,7 +53,7 @@ class FirewallRuleTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = FirewallRule
-        fields = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "device",
@@ -90,7 +92,7 @@ class FirewallRuleTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = (
+        default_columns: Sequence[str] = (
             "device",
             "sequence",
             "action",
@@ -110,7 +112,7 @@ class NATRuleTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = NATRule
-        fields = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "device",
@@ -142,7 +144,7 @@ class NATRuleTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = (
+        default_columns: Sequence[str] = (
             "device",
             "nat_type",
             "sequence",
@@ -164,7 +166,7 @@ class FirewallCategoryTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = FirewallCategory
-        fields = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "device",
@@ -176,7 +178,7 @@ class FirewallCategoryTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = ("device", "name", "color", "auto", "description")
+        default_columns: Sequence[str] = ("device", "name", "color", "auto", "description")
 
 
 class GatewayTable(NetBoxTable):
@@ -186,7 +188,7 @@ class GatewayTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = Gateway
-        fields = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "device",
@@ -206,7 +208,7 @@ class GatewayTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = ("device", "name", "interface", "address", "priority", "default_gateway")
+        default_columns: Sequence[str] = ("device", "name", "interface", "address", "priority", "default_gateway")
 
 
 class GatewayGroupTable(NetBoxTable):
@@ -216,8 +218,18 @@ class GatewayGroupTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = GatewayGroup
-        fields = ("pk", "id", "device", "name", "trigger", "description", "tags", "created", "last_updated")
-        default_columns = ("device", "name", "trigger")
+        fields: Sequence[str] = (
+            "pk",
+            "id",
+            "device",
+            "name",
+            "trigger",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
+        )
+        default_columns: Sequence[str] = ("device", "name", "trigger")
 
 
 class GatewayGroupMemberTable(NetBoxTable):
@@ -227,8 +239,8 @@ class GatewayGroupMemberTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = GatewayGroupMember
-        fields = ("pk", "id", "group", "gateway", "tier", "tags", "created", "last_updated")
-        default_columns = ("group", "gateway", "tier")
+        fields: Sequence[str] = ("pk", "id", "group", "gateway", "tier", "tags", "created", "last_updated")
+        default_columns: Sequence[str] = ("group", "gateway", "tier")
 
 
 class MSSClampTable(NetBoxTable):
@@ -239,8 +251,18 @@ class MSSClampTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = MSSClamp
-        fields = ("pk", "id", "device", "interface", "mss", "description", "tags", "created", "last_updated")
-        default_columns = ("device", "interface", "mss", "description")
+        fields: Sequence[str] = (
+            "pk",
+            "id",
+            "device",
+            "interface",
+            "mss",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
+        )
+        default_columns: Sequence[str] = ("device", "interface", "mss", "description")
 
 
 class ResolverZoneTable(NetBoxTable):
@@ -250,8 +272,8 @@ class ResolverZoneTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ResolverZone
-        fields = ("pk", "id", "device", "zone", "description", "tags", "created", "last_updated")
-        default_columns = ("id", "device", "zone", "description")
+        fields: Sequence[str] = ("pk", "id", "device", "zone", "description", "tags", "created", "last_updated")
+        default_columns: Sequence[str] = ("id", "device", "zone", "description")
 
 
 class NATSettingsTable(NetBoxTable):
@@ -261,5 +283,14 @@ class NATSettingsTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = NATSettings
-        fields = ("pk", "id", "device", "outbound_mode", "description", "tags", "created", "last_updated")
-        default_columns = ("id", "device", "outbound_mode", "description")
+        fields: Sequence[str] = (
+            "pk",
+            "id",
+            "device",
+            "outbound_mode",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
+        )
+        default_columns: Sequence[str] = ("id", "device", "outbound_mode", "description")
