@@ -57,10 +57,16 @@ _gw_members = PluginMenuItem(
     buttons=[PluginMenuButton("plugins:netbox_pf:gatewaygroupmember_add", "Add", "mdi mdi-plus-thick")],
 )
 
+_management_acls = PluginMenuItem(
+    link="plugins:netbox_pf:managementacl_list",
+    link_text="Management ACLs",
+    buttons=[PluginMenuButton("plugins:netbox_pf:managementacl_add", "Add", "mdi mdi-plus-thick")],
+)
+
 menu: PluginMenu = PluginMenu(
     label="Firewall (pf)",
     groups=(
-        ("pf", (_rules, _nat, _nat_settings, _aliases, _categories, _mss_clamps)),
+        ("pf", (_rules, _nat, _nat_settings, _aliases, _categories, _mss_clamps, _management_acls)),
         ("Resolver", (_resolver_zones,)),
         ("Routing", (_gateways, _gw_groups, _gw_members)),
     ),

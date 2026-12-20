@@ -280,3 +280,28 @@ class NATSettingsDeleteView(generic.ObjectDeleteView):
 class NATSettingsBulkDeleteView(generic.BulkDeleteView):
     queryset: RestrictedQuerySet[models.NATSettings, models.NATSettings] = models.NATSettings.objects.all()
     table = tables.NATSettingsTable
+
+
+class ManagementACLView(GenericDetailView):
+    queryset: RestrictedQuerySet[models.ManagementACL, models.ManagementACL] = models.ManagementACL.objects.all()
+
+
+class ManagementACLListView(generic.ObjectListView):
+    queryset: RestrictedQuerySet[models.ManagementACL, models.ManagementACL] = models.ManagementACL.objects.all()
+    table = tables.ManagementACLTable
+    filterset = filtersets.ManagementACLFilterSet
+    filterset_form = forms.ManagementACLFilterForm
+
+
+class ManagementACLEditView(generic.ObjectEditView):
+    queryset: RestrictedQuerySet[models.ManagementACL, models.ManagementACL] = models.ManagementACL.objects.all()
+    form = forms.ManagementACLForm
+
+
+class ManagementACLDeleteView(generic.ObjectDeleteView):
+    queryset: RestrictedQuerySet[models.ManagementACL, models.ManagementACL] = models.ManagementACL.objects.all()
+
+
+class ManagementACLBulkDeleteView(generic.BulkDeleteView):
+    queryset: RestrictedQuerySet[models.ManagementACL, models.ManagementACL] = models.ManagementACL.objects.all()
+    table = tables.ManagementACLTable

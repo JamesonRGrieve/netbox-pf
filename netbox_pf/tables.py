@@ -16,6 +16,7 @@ from .models import (
     Gateway,
     GatewayGroup,
     GatewayGroupMember,
+    ManagementACL,
     MSSClamp,
     NATRule,
     NATSettings,
@@ -296,3 +297,25 @@ class NATSettingsTable(NetBoxTable):
             "last_updated",
         )
         default_columns: Sequence[str] = ("id", "device", "outbound_mode", "description")
+
+
+class ManagementACLTable(NetBoxTable):
+    device: tables.Column = tables.Column(linkify=True)
+    source_network: Any = tables.Column(linkify=True)
+    interfaces: columns.ArrayColumn = columns.ArrayColumn(empty_values=(None, "", list[str]()))
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:managementacl_list")
+
+    class Meta(NetBoxTable.Meta):
+        model: type[Model] = ManagementACL
+        fields: Sequence[str] = (
+            "pk",
+            "id",
+            "device",
+            "source_network",
+            "interfaces",
+            "description",
+            "tags",
+            "created",
+            "last_updated",
+        )
+        default_columns: Sequence[str] = ("device", "source_network", "interfaces", "description")

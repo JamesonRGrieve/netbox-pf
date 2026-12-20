@@ -211,4 +211,23 @@ urlpatterns: list[URLPattern] = [
         name="natsettings_journal",
         kwargs={"model": models.NATSettings},
     ),
+    # management-acls
+    path("management-acls/", views.ManagementACLListView.as_view(), name="managementacl_list"),
+    path("management-acls/add/", views.ManagementACLEditView.as_view(), name="managementacl_add"),
+    path("management-acls/delete/", views.ManagementACLBulkDeleteView.as_view(), name="managementacl_bulk_delete"),
+    path("management-acls/<int:pk>/", views.ManagementACLView.as_view(), name="managementacl"),
+    path("management-acls/<int:pk>/edit/", views.ManagementACLEditView.as_view(), name="managementacl_edit"),
+    path("management-acls/<int:pk>/delete/", views.ManagementACLDeleteView.as_view(), name="managementacl_delete"),
+    path(
+        "management-acls/<int:pk>/changelog/",
+        ObjectChangeLogView.as_view(),
+        name="managementacl_changelog",
+        kwargs={"model": models.ManagementACL},
+    ),
+    path(
+        "management-acls/<int:pk>/journal/",
+        ObjectJournalView.as_view(),
+        name="managementacl_journal",
+        kwargs={"model": models.ManagementACL},
+    ),
 ]

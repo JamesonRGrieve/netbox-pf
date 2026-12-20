@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from dcim.models import Device, Interface
 from django import forms
+from django.contrib.postgres.forms import SimpleArrayField
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from netbox_dns.models import Zone
 from utilities.forms.fields import (
@@ -29,6 +32,7 @@ from .models import (
     Gateway,
     GatewayGroup,
     GatewayGroupMember,
+    ManagementACL,
     MSSClamp,
     NATRule,
     NATSettings,
@@ -40,6 +44,10 @@ class AliasForm(NetBoxModelForm):
     class Meta:
         model = Alias
         fields: tuple[str, ...] = ("name", "type", "content", "detail", "description", "advanced", "tags")
+
+    def clean_advanced(self) -> dict[str, Any]:
+        """A cleared JSON box submits null, which the column rejects: store an empty object."""
+        return self.cleaned_data["advanced"] or {}
 
 
 class FirewallRuleForm(NetBoxModelForm):
@@ -117,6 +125,10 @@ class FirewallRuleForm(NetBoxModelForm):
             "tags",
         )
 
+    def clean_advanced(self) -> dict[str, Any]:
+        """A cleared JSON box submits null, which the column rejects: store an empty object."""
+        return self.cleaned_data["advanced"] or {}
+
 
 class NATRuleForm(NetBoxModelForm):
     device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
@@ -169,6 +181,10 @@ class NATRuleForm(NetBoxModelForm):
             "description",
             "tags",
         )
+
+    def clean_advanced(self) -> dict[str, Any]:
+        """A cleared JSON box submits null, which the column rejects: store an empty object."""
+        return self.cleaned_data["advanced"] or {}
 
 
 class AliasFilterForm(NetBoxModelFilterSetForm):
@@ -372,3 +388,29 @@ class NATSettingsFilterForm(NetBoxModelFilterSetForm):
     )
     outbound_mode: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=OutboundNATModeChoices, required=False)
     tag: TagFilterField = TagFilterField(NATSettings)
+
+
+class ManagementACLForm(NetBoxModelForm):
+    device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
+    # A cleared JSON box would submit null, which the column rejects; a comma-separated list submits [].
+    interfaces: SimpleArrayField = SimpleArrayField(
+        forms.CharField(), required=False, help_text="Comma-separated, e.g. wan, lan. Empty = the default, wan and lan."
+    )
+
+    fieldsets: tuple[FieldSet, ...] = (
+        FieldSet("device", "source_network", "interfaces", "description", name="Management ACL"),
+        FieldSet("tags", name="Misc"),
+    )
+
+    class Meta:
+        model = ManagementACL
+        fields: tuple[str, ...] = ("device", "source_network", "interfaces", "description", "tags")
+
+
+class ManagementACLFilterForm(NetBoxModelFilterSetForm):
+    model = ManagementACL
+    device_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    source_network: forms.CharField = forms.CharField(required=False)
+    tag: TagFilterField = TagFilterField(ManagementACL)

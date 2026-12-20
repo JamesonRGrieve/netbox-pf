@@ -40,6 +40,9 @@ opnsense module's `firewall_rules` contract reads it back 1:1.
   `description`: a zone the device's Unbound resolver serves; its host overrides derive from
   the zone's A/AAAA records. REST `resolver-zones/`, GraphQL `netbox_pf_resolver_zone(_list)`.
   Replaces the legacy `dns_resolver_zones` device custom field.
+- **ManagementACL** — `device` + `source_network` (CIDR, unique per device) + `interfaces` +
+  `description`: a source that may always reach the device's management plane, realized as
+  anti-lockout rules. REST `management-acls/`.
 
 All inherit `NetBoxModel` (custom fields, tags, change logging, REST API).
 
