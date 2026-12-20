@@ -28,12 +28,12 @@ _tx: Any = transaction
 
 
 class AliasModelTest(TestCase):
-    def test_create_str_and_url(self):
+    def test_create_str_and_url(self) -> None:
         a = Alias.objects.create(name="WebServers", type=AliasTypeChoices.HOST, content="192.0.2.10")
         self.assertEqual(str(a), "WebServers")
         self.assertIn("/plugins/pf/aliases/", a.get_absolute_url())
 
-    def test_name_unique(self):
+    def test_name_unique(self) -> None:
         Alias.objects.create(name="dup", type=AliasTypeChoices.HOST, content="1.1.1.1")
         with self.assertRaises(IntegrityError), transaction.atomic():
             Alias.objects.create(name="dup", type=AliasTypeChoices.NETWORK, content="10.0.0.0/8")
@@ -41,28 +41,28 @@ class AliasModelTest(TestCase):
 
 class FirewallRuleModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.device = create_test_device("fw1")
 
-    def test_create_str_and_url(self):
+    def test_create_str_and_url(self) -> None:
         r = FirewallRule.objects.create(device=self.device, sequence=5, action=FirewallActionChoices.PASS)
         self.assertEqual(str(r), f"{self.device}: 0005 pass")
         self.assertIn("/plugins/pf/firewall-rules/", r.get_absolute_url())
         self.assertEqual(r.get_action_color(), "green")
 
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         r = FirewallRule.objects.create(device=self.device, sequence=0, action=FirewallActionChoices.BLOCK)
         self.assertTrue(r.quick)
         self.assertFalse(r.disabled)
         self.assertEqual(r.source_type, EndpointTypeChoices.ANY)
         self.assertEqual(r.direction, "in")
 
-    def test_unique_sequence_per_device(self):
+    def test_unique_sequence_per_device(self) -> None:
         FirewallRule.objects.create(device=self.device, sequence=1, action=FirewallActionChoices.PASS)
         with self.assertRaises(IntegrityError), transaction.atomic():
             FirewallRule.objects.create(device=self.device, sequence=1, action=FirewallActionChoices.BLOCK)
 
-    def test_alias_fk_and_protect(self):
+    def test_alias_fk_and_protect(self) -> None:
         alias = Alias.objects.create(name="WG", type=AliasTypeChoices.PORT, content="51820")
         r = FirewallRule.objects.create(
             device=self.device,
@@ -75,7 +75,7 @@ class FirewallRuleModelTest(TestCase):
         with self.assertRaises(ProtectedError), transaction.atomic():
             alias.delete()
 
-    def test_cross_platform_fields_roundtrip(self):
+    def test_cross_platform_fields_roundtrip(self) -> None:
         """pfSense (tracker) and OPNsense (uuid) identities + the advanced JSON survive."""
         r1 = FirewallRule.objects.create(
             device=self.device,
@@ -103,10 +103,10 @@ class FirewallRuleModelTest(TestCase):
 
 class NATRuleModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.device = create_test_device("nat1")
 
-    def test_create_str_url_color(self):
+    def test_create_str_url_color(self) -> None:
         n = NATRule.objects.create(
             device=self.device,
             nat_type=NATTypeChoices.PORT_FORWARD,
@@ -119,7 +119,7 @@ class NATRuleModelTest(TestCase):
         self.assertIn("/plugins/pf/nat-rules/", n.get_absolute_url())
         self.assertEqual(n.get_nat_type_color(), "blue")
 
-    def test_unique_type_sequence_per_device(self):
+    def test_unique_type_sequence_per_device(self) -> None:
         NATRule.objects.create(device=self.device, nat_type=NATTypeChoices.OUTBOUND, sequence=0)
         with self.assertRaises(IntegrityError), transaction.atomic():
             NATRule.objects.create(device=self.device, nat_type=NATTypeChoices.OUTBOUND, sequence=0)

@@ -27,7 +27,7 @@ class AliasFilterSetTest(TestCase):
     queryset = Alias.objects.all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         Alias.objects.bulk_create(
             [
                 Alias(name="Hosts", type=AliasTypeChoices.HOST, content="1.1.1.1"),
@@ -36,10 +36,10 @@ class AliasFilterSetTest(TestCase):
             ]
         )
 
-    def test_type(self):
+    def test_type(self) -> None:
         self.assertEqual(AliasFilterSet({"type": [AliasTypeChoices.HOST]}, self.queryset).qs.count(), 1)
 
-    def test_search_name_and_content(self):
+    def test_search_name_and_content(self) -> None:
         self.assertEqual(AliasFilterSet({"q": "Hosts"}, self.queryset).qs.count(), 1)
         self.assertEqual(AliasFilterSet({"q": "10.0.0.0"}, self.queryset).qs.count(), 1)
 
@@ -48,7 +48,7 @@ class FirewallRuleFilterSetTest(TestCase):
     queryset = FirewallRule.objects.all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.device = create_test_device("fw1")
         cls.device2 = create_test_device("fw2")
         FirewallRule.objects.bulk_create(
@@ -91,26 +91,26 @@ class FirewallRuleFilterSetTest(TestCase):
             ]
         )
 
-    def test_action(self):
+    def test_action(self) -> None:
         self.assertEqual(FirewallRuleFilterSet({"action": [FirewallActionChoices.PASS]}, self.queryset).qs.count(), 3)
 
-    def test_device_id(self):
+    def test_device_id(self) -> None:
         # the bug: ?device_id was ignored and returned ALL rules (here 4); these prove it scopes
         self.assertEqual(self.queryset.count(), 4)
         self.assertEqual(FirewallRuleFilterSet({"device_id": [self.device.pk]}, self.queryset).qs.count(), 3)
         self.assertEqual(FirewallRuleFilterSet({"device_id": [self.device2.pk]}, self.queryset).qs.count(), 1)
 
-    def test_device_name(self):
+    def test_device_name(self) -> None:
         self.assertEqual(FirewallRuleFilterSet({"device": [self.device.name]}, self.queryset).qs.count(), 3)
         self.assertEqual(FirewallRuleFilterSet({"device": [self.device2.name]}, self.queryset).qs.count(), 1)
 
-    def test_log_and_source_type(self):
+    def test_log_and_source_type(self) -> None:
         self.assertEqual(FirewallRuleFilterSet({"log": True}, self.queryset).qs.count(), 1)
         self.assertEqual(
             FirewallRuleFilterSet({"source_type": [EndpointTypeChoices.NETWORK]}, self.queryset).qs.count(), 1
         )
 
-    def test_search(self):
+    def test_search(self) -> None:
         self.assertEqual(FirewallRuleFilterSet({"q": "default block"}, self.queryset).qs.count(), 1)
         self.assertEqual(FirewallRuleFilterSet({"q": "lan"}, self.queryset).qs.count(), 1)
 
@@ -119,7 +119,7 @@ class NATRuleFilterSetTest(TestCase):
     queryset = NATRule.objects.all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.d1 = create_test_device("nat1")
         cls.d2 = create_test_device("nat2")
         NATRule.objects.bulk_create(
@@ -130,11 +130,11 @@ class NATRuleFilterSetTest(TestCase):
             ]
         )
 
-    def test_device_id(self):
+    def test_device_id(self) -> None:
         self.assertEqual(NATRuleFilterSet({"device_id": [self.d1.pk]}, self.queryset).qs.count(), 2)
         self.assertEqual(NATRuleFilterSet({"device_id": [self.d2.pk]}, self.queryset).qs.count(), 1)
 
-    def test_nat_type(self):
+    def test_nat_type(self) -> None:
         self.assertEqual(NATRuleFilterSet({"nat_type": [NATTypeChoices.PORT_FORWARD]}, self.queryset).qs.count(), 2)
 
 
@@ -142,7 +142,7 @@ class MSSClampFilterSetTest(TestCase):
     queryset = MSSClamp.objects.all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.house = create_test_device("house")
         cls.shop = create_test_device("shop")
         virtual = InterfaceTypeChoices.TYPE_VIRTUAL
@@ -157,22 +157,22 @@ class MSSClampFilterSetTest(TestCase):
             ]
         )
 
-    def test_device_id(self):
+    def test_device_id(self) -> None:
         self.assertEqual(MSSClampFilterSet({"device_id": [self.house.pk]}, self.queryset).qs.count(), 2)
         self.assertEqual(MSSClampFilterSet({"device_id": [self.shop.pk]}, self.queryset).qs.count(), 1)
 
-    def test_device_name(self):
+    def test_device_name(self) -> None:
         self.assertEqual(MSSClampFilterSet({"device": ["house"]}, self.queryset).qs.count(), 2)
 
-    def test_interface_id(self):
+    def test_interface_id(self) -> None:
         qs = MSSClampFilterSet({"interface_id": [self.shop_hh.pk]}, self.queryset).qs
         self.assertEqual([c.device for c in qs], [self.shop])
 
-    def test_mss(self):
+    def test_mss(self) -> None:
         self.assertEqual(MSSClampFilterSet({"mss": [1240]}, self.queryset).qs.count(), 2)
         self.assertEqual(MSSClampFilterSet({"mss": [1340]}, self.queryset).qs.count(), 1)
 
-    def test_search(self):
+    def test_search(self) -> None:
         self.assertEqual(MSSClampFilterSet({"q": "HOME_HOSTS"}, self.queryset).qs.count(), 2)
         self.assertEqual(MSSClampFilterSet({"q": "shop"}, self.queryset).qs.count(), 1)
         self.assertEqual(MSSClampFilterSet({"q": "wan"}, self.queryset).qs.count(), 1)
@@ -183,7 +183,7 @@ class ResolverZoneFilterSetTest(TestCase, ChangeLoggedFilterSetTests):
     filterset = ResolverZoneFilterSet
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.house = create_test_device("house")
         cls.shop = create_test_device("shop")
         cls.lan = make_zone("lan.example.com")
@@ -196,27 +196,27 @@ class ResolverZoneFilterSetTest(TestCase, ChangeLoggedFilterSetTests):
             ]
         )
 
-    def test_device_id(self):
+    def test_device_id(self) -> None:
         self.assertEqual(self.filterset({"device_id": [self.house.pk]}, self.queryset).qs.count(), 2)
         self.assertEqual(self.filterset({"device_id": [self.shop.pk]}, self.queryset).qs.count(), 1)
 
-    def test_device(self):
+    def test_device(self) -> None:
         self.assertEqual(self.filterset({"device": ["house"]}, self.queryset).qs.count(), 2)
         self.assertEqual(self.filterset({"device": ["house", "shop"]}, self.queryset).qs.count(), 3)
 
-    def test_zone_id(self):
+    def test_zone_id(self) -> None:
         self.assertEqual(self.filterset({"zone_id": [self.lan.pk]}, self.queryset).qs.count(), 2)
         self.assertEqual(self.filterset({"zone_id": [self.mgmt.pk]}, self.queryset).qs.count(), 1)
 
-    def test_zone(self):
+    def test_zone(self) -> None:
         self.assertEqual(self.filterset({"zone": ["lan.example.com"]}, self.queryset).qs.count(), 2)
         qs = self.filterset({"zone": ["mgmt.example.com"], "device": ["house"]}, self.queryset).qs
         self.assertEqual([(rz.device, rz.zone) for rz in qs], [(self.house, self.mgmt)])
 
-    def test_description(self):
+    def test_description(self) -> None:
         self.assertEqual(self.filterset({"description": ["home lan"]}, self.queryset).qs.count(), 1)
 
-    def test_q(self):
+    def test_q(self) -> None:
         self.assertEqual(self.filterset({"q": "mgmt"}, self.queryset).qs.count(), 1)
         self.assertEqual(self.filterset({"q": "shop"}, self.queryset).qs.count(), 1)
         self.assertEqual(self.filterset({"q": "home"}, self.queryset).qs.count(), 1)

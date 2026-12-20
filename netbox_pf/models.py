@@ -52,10 +52,10 @@ class Alias(NetBoxModel):
         verbose_name = "Firewall Alias"
         verbose_name_plural = "Firewall Aliases"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.name
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pf:alias", args=[self.pk])
 
 
@@ -147,10 +147,10 @@ class FirewallRule(NetBoxModel):
         unique_together: ClassVar[Any] = [["device", "sequence"]]
         verbose_name = "Firewall Rule"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device}: {self.sequence:04d} {self.action}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pf:firewallrule", args=[self.pk])
 
     def get_action_color(self) -> str | None:
@@ -222,10 +222,10 @@ class NATRule(NetBoxModel):
         unique_together: ClassVar[Any] = [["device", "nat_type", "sequence"]]
         verbose_name = "NAT Rule"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device}: {self.nat_type} {self.sequence:04d}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pf:natrule", args=[self.pk])
 
     def get_nat_type_color(self) -> str | None:
@@ -278,10 +278,10 @@ class Gateway(NetBoxModel):
         verbose_name = "Gateway"
         unique_together: ClassVar[Any] = [["device", "name"]]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device}: {self.name}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pf:gateway", args=[self.pk])
 
 
@@ -304,10 +304,10 @@ class GatewayGroup(NetBoxModel):
         verbose_name = "Gateway Group"
         unique_together: ClassVar[Any] = [["device", "name"]]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device}: {self.name}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pf:gatewaygroup", args=[self.pk])
 
 
@@ -331,10 +331,10 @@ class FirewallCategory(NetBoxModel):
             models.UniqueConstraint(fields=["device", "name"], name="%(app_label)s_%(class)s_unique_device_name"),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device}: {self.name}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pf:firewallcategory", args=[self.pk])
 
 
@@ -356,7 +356,7 @@ class GatewayGroupMember(NetBoxModel):
         verbose_name = "Gateway Group Member"
         unique_together: ClassVar[Any] = [["group", "gateway"]]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.group.name}: {self.gateway.name} (tier {self.tier})"
 
     def get_absolute_url(self) -> str:
@@ -390,10 +390,10 @@ class ManagementACL(NetBoxModel):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device}: {self.source_network}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pf:managementacl", args=[self.pk])
 
 
@@ -429,13 +429,13 @@ class MSSClamp(NetBoxModel):
         ordering = ("device", "interface")
         verbose_name = "MSS clamp"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device}: {self.interface.name}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pf:mssclamp", args=[self.pk])
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if self.device_id and self.interface_id and self.interface.device_id != self.device_id:
             raise ValidationError({"interface": f"Interface {self.interface} does not belong to {self.device}."})
@@ -463,10 +463,10 @@ class ResolverZone(NetBoxModel):
             models.UniqueConstraint(fields=("device", "zone"), name="%(app_label)s_%(class)s_unique_device_zone"),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device}: {self.zone.name}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pf:resolverzone", args=[self.pk])
 
 
@@ -490,10 +490,10 @@ class NATSettings(NetBoxModel):
         verbose_name = "NAT settings"
         verbose_name_plural = "NAT settings"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device}: NAT settings"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pf:natsettings", args=[self.pk])
 
     def get_outbound_mode_color(self) -> str | None:

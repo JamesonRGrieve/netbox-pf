@@ -21,36 +21,36 @@ def make_interface(device: Device, name: str, kind: str = InterfaceTypeChoices.T
 
 class MSSClampModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.device = create_test_device("fw1")
         cls.other = create_test_device("fw2")
         cls.wan = make_interface(cls.device, "bge4")
         cls.segment = make_interface(cls.device, "HOME_HOSTS", InterfaceTypeChoices.TYPE_VIRTUAL)
         cls.foreign = make_interface(cls.other, "vlan003")
 
-    def test_create_str_url(self):
+    def test_create_str_url(self) -> None:
         c = MSSClamp.objects.create(device=self.device, interface=self.wan, mss=1340)
         self.assertEqual(str(c), f"{self.device}: bge4")
         self.assertIn("/plugins/pf/mss-clamps/", c.get_absolute_url())
         self.assertEqual(cast("Any", self.wan).pf_mss_clamp, c)
 
-    def test_segment_gateway_interface(self):
+    def test_segment_gateway_interface(self) -> None:
         c = MSSClamp(device=self.device, interface=self.segment, mss=1240)
         c.full_clean()
         c.save()
         self.assertEqual(list(self.device.pf_mss_clamps.values_list("interface__name", "mss")), [("HOME_HOSTS", 1240)])
 
-    def test_interface_must_belong_to_device(self):
+    def test_interface_must_belong_to_device(self) -> None:
         with self.assertRaises(ValidationError) as ctx:
             MSSClamp(device=self.device, interface=self.foreign, mss=1360).full_clean()
         self.assertIn("interface", ctx.exception.message_dict)
 
-    def test_one_clamp_per_interface(self):
+    def test_one_clamp_per_interface(self) -> None:
         MSSClamp.objects.create(device=self.device, interface=self.wan, mss=1340)
         with self.assertRaises(IntegrityError), transaction.atomic():
             MSSClamp.objects.create(device=self.device, interface=self.wan, mss=1240)
 
-    def test_mss_bounds(self):
+    def test_mss_bounds(self) -> None:
         for mss in (MSS_MIN, MSS_MAX):
             MSSClamp(device=self.device, interface=self.wan, mss=mss).full_clean()
         for mss in (MSS_MIN - 1, MSS_MAX + 1):
@@ -58,13 +58,13 @@ class MSSClampModelTest(TestCase):
                 MSSClamp(device=self.device, interface=self.wan, mss=mss).full_clean()
             self.assertIn("mss", ctx.exception.message_dict)
 
-    def test_interface_delete_cascades(self):
+    def test_interface_delete_cascades(self) -> None:
         iface = make_interface(self.device, "bge5")
         MSSClamp.objects.create(device=self.device, interface=iface, mss=1400)
         iface.delete()
         self.assertFalse(MSSClamp.objects.filter(interface__name="bge5").exists())
 
-    def test_device_delete_cascades(self):
+    def test_device_delete_cascades(self) -> None:
         device = create_test_device("fw3")
         MSSClamp.objects.create(device=device, interface=make_interface(device, "igb0"), mss=1400)
         device.delete()
@@ -86,7 +86,7 @@ class MSSClampViewTest(
         return "plugins:netbox_pf:mssclamp_{}"
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         device = create_test_device("fw1")
         ifaces = [make_interface(device, name) for name in ("igb0", "igb1", "igb2", "igb3")]
         MSSClamp.objects.bulk_create(

@@ -13,17 +13,17 @@ from netbox_pf.tests.factories import make_zone
 
 class ResolverZoneModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.device = create_test_device("fw1")
         cls.lan = make_zone("lan.example.com")
         cls.mgmt = make_zone("mgmt.example.com")
 
-    def test_create_str_url(self):
+    def test_create_str_url(self) -> None:
         rz = ResolverZone.objects.create(device=self.device, zone=self.lan)
         self.assertEqual(str(rz), f"{self.device}: lan.example.com")
         self.assertIn("/plugins/pf/resolver-zones/", rz.get_absolute_url())
 
-    def test_reverse_accessors(self):
+    def test_reverse_accessors(self) -> None:
         ResolverZone.objects.create(device=self.device, zone=self.lan)
         ResolverZone.objects.create(device=self.device, zone=self.mgmt)
         self.assertEqual(
@@ -32,24 +32,24 @@ class ResolverZoneModelTest(TestCase):
         )
         self.assertEqual(list(self.lan.pf_resolver_zones.values_list("device__name", flat=True)), ["fw1"])
 
-    def test_unique_device_zone(self):
+    def test_unique_device_zone(self) -> None:
         ResolverZone.objects.create(device=self.device, zone=self.lan)
         with self.assertRaises(IntegrityError), transaction.atomic():
             ResolverZone.objects.create(device=self.device, zone=self.lan)
 
-    def test_same_zone_on_another_device(self):
+    def test_same_zone_on_another_device(self) -> None:
         ResolverZone.objects.create(device=self.device, zone=self.lan)
         other = ResolverZone.objects.create(device=create_test_device("fw2"), zone=self.lan)
         self.assertEqual(self.lan.pf_resolver_zones.count(), 2)
         self.assertEqual(other.zone, self.lan)
 
-    def test_zone_delete_cascades(self):
+    def test_zone_delete_cascades(self) -> None:
         zone = make_zone("tmp.example.com")
         ResolverZone.objects.create(device=self.device, zone=zone)
         zone.delete()
         self.assertFalse(ResolverZone.objects.filter(zone__name="tmp.example.com").exists())
 
-    def test_device_delete_cascades(self):
+    def test_device_delete_cascades(self) -> None:
         device = create_test_device("fw3")
         ResolverZone.objects.create(device=device, zone=self.lan)
         device.delete()
@@ -71,7 +71,7 @@ class ResolverZoneViewTest(
         return "plugins:netbox_pf:resolverzone_{}"
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         device = create_test_device("fw1")
         zones = [make_zone(f"z{i}.example.com") for i in range(4)]
         ResolverZone.objects.bulk_create([ResolverZone(device=device, zone=z) for z in zones[:3]])

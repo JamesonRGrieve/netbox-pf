@@ -40,7 +40,7 @@ class AliasAPITest(
     bulk_update_data: ClassVar[Any] = {"description": "bulk-updated"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         Alias.objects.bulk_create(
             [
                 Alias(name="A1", type="host", content="1.1.1.1"),
@@ -63,7 +63,7 @@ class FirewallRuleAPITest(
     bulk_update_data: ClassVar[Any] = {"log": True}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         device = create_test_device("fw1")
         FirewallRule.objects.bulk_create(
             [
@@ -108,7 +108,7 @@ class NATRuleAPITest(
     bulk_update_data: ClassVar[Any] = {"disabled": True}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         device = create_test_device("nat1")
         NATRule.objects.bulk_create(
             [
@@ -178,7 +178,7 @@ class MSSClampAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
     bulk_update_data: ClassVar[dict[str, str]] = {"description": "bulk-updated"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         device = create_test_device("fw1")
         ifaces = [
             Interface.objects.create(device=device, name=name, type=InterfaceTypeChoices.TYPE_VIRTUAL)
@@ -197,14 +197,14 @@ class MSSClampAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
             {"device": device.pk, "interface": ifaces[5].pk, "mss": 1400},
         ]
 
-    def test_pipeline_contract(self):
+    def test_pipeline_contract(self) -> None:
         """net/routers keys clamps by device name -> interface name -> mss; all three must be in the list."""
         self.add_permissions("netbox_pf.view_mssclamp")
         response = self.client.get(f"{self._get_list_url()}?limit=1000", **self.header)
         rows = {(r["device"]["name"], r["interface"]["name"], r["mss"]) for r in response.json()["results"]}
         self.assertEqual(rows, {("fw1", "bge4", 1340), ("fw1", "HOME_HOSTS", 1240), ("fw1", "PRINT", 1240)})
 
-    def test_rejects_interface_of_another_device(self):
+    def test_rejects_interface_of_another_device(self) -> None:
         other = create_test_device("fw2")
         foreign = Interface.objects.create(device=other, name="vlan003", type=InterfaceTypeChoices.TYPE_VIRTUAL)
         self.add_permissions("netbox_pf.add_mssclamp")
@@ -223,7 +223,7 @@ class ResolverZoneAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
     bulk_update_data: ClassVar[dict[str, str]] = {"description": "bulk-updated"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         device = create_test_device("fw1")
         zones = [make_zone(f"z{i}.example.com") for i in range(6)]
         ResolverZone.objects.bulk_create([ResolverZone(device=device, zone=z) for z in zones[:3]])
@@ -233,14 +233,14 @@ class ResolverZoneAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
             {"device": device.pk, "zone": zones[5].pk},
         ]
 
-    def test_pipeline_contract(self):
+    def test_pipeline_contract(self) -> None:
         """The Unbound host-override derivation reads device name -> zone names from this list."""
         self.add_permissions("netbox_pf.view_resolverzone")
         response = self.client.get(f"{self._get_list_url()}?device=fw1&limit=1000", **self.header)
         rows = {(r["device"]["name"], r["zone"]["name"]) for r in response.json()["results"]}
         self.assertEqual(rows, {("fw1", f"z{i}.example.com") for i in range(3)})
 
-    def test_rejects_duplicate_device_zone(self):
+    def test_rejects_duplicate_device_zone(self) -> None:
         existing = ResolverZone.objects.first()
         assert existing is not None
         self.add_permissions("netbox_pf.add_resolverzone")
