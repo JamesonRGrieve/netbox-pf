@@ -23,11 +23,13 @@ from ..models import (
 
 
 class AliasSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:alias-detail")
+    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pf-api:alias-detail"
+    )
 
     class Meta:
         model = Alias
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -42,18 +44,20 @@ class AliasSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "name", "type")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "name", "type")
 
 
 class FirewallRuleSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:firewallrule-detail")
+    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pf-api:firewallrule-detail"
+    )
     device: DeviceSerializer = DeviceSerializer(nested=True)
     source_alias: AliasSerializer = AliasSerializer(nested=True, required=False, allow_null=True)
     destination_alias: AliasSerializer = AliasSerializer(nested=True, required=False, allow_null=True)
 
     class Meta:
         model = FirewallRule
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -97,16 +101,18 @@ class FirewallRuleSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "device", "sequence", "action")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "device", "sequence", "action")
 
 
 class NATRuleSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:natrule-detail")
+    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pf-api:natrule-detail"
+    )
     device: DeviceSerializer = DeviceSerializer(nested=True)
 
     class Meta:
         model = NATRule
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -140,16 +146,18 @@ class NATRuleSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "device", "nat_type", "sequence")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "device", "nat_type", "sequence")
 
 
 class GatewaySerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:gateway-detail")
+    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pf-api:gateway-detail"
+    )
     device: DeviceSerializer = DeviceSerializer(nested=True)
 
     class Meta:
         model = Gateway
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -171,16 +179,18 @@ class GatewaySerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "device", "name")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "device", "name")
 
 
 class GatewayGroupSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:gatewaygroup-detail")
+    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pf-api:gatewaygroup-detail"
+    )
     device: DeviceSerializer = DeviceSerializer(nested=True)
 
     class Meta:
         model = GatewayGroup
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -193,16 +203,18 @@ class GatewayGroupSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "device", "name")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "device", "name")
 
 
 class FirewallCategorySerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:firewallcategory-detail")
+    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pf-api:firewallcategory-detail"
+    )
     device: DeviceSerializer = DeviceSerializer(nested=True)
 
     class Meta:
         model = FirewallCategory
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -216,17 +228,19 @@ class FirewallCategorySerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "device", "name")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "device", "name")
 
 
 class GatewayGroupMemberSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:gatewaygroupmember-detail")
+    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pf-api:gatewaygroupmember-detail"
+    )
     group: GatewayGroupSerializer = GatewayGroupSerializer(nested=True)
     gateway: GatewaySerializer = GatewaySerializer(nested=True)
 
     class Meta:
         model = GatewayGroupMember
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -238,16 +252,18 @@ class GatewayGroupMemberSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "group", "gateway", "tier")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "group", "gateway", "tier")
 
 
 class ManagementACLSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:managementacl-detail")
+    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pf-api:managementacl-detail"
+    )
     device: DeviceSerializer = DeviceSerializer(nested=True)
 
     class Meta:
         model = ManagementACL
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -260,17 +276,19 @@ class ManagementACLSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "device", "source_network")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "device", "source_network")
 
 
 class MSSClampSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:mssclamp-detail")
+    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pf-api:mssclamp-detail"
+    )
     device: DeviceSerializer = DeviceSerializer(nested=True)
     interface: InterfaceSerializer = InterfaceSerializer(nested=True)
 
     class Meta:
         model = MSSClamp
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -283,17 +301,19 @@ class MSSClampSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "device", "interface", "mss")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "device", "interface", "mss")
 
 
 class ResolverZoneSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:resolverzone-detail")
+    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pf-api:resolverzone-detail"
+    )
     device: DeviceSerializer = DeviceSerializer(nested=True)
     zone: ZoneSerializer = ZoneSerializer(nested=True)
 
     class Meta:
         model = ResolverZone
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -305,16 +325,18 @@ class ResolverZoneSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "device", "zone")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "device", "zone")
 
 
 class NATSettingsSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:natsettings-detail")
+    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pf-api:natsettings-detail"
+    )
     device: DeviceSerializer = DeviceSerializer(nested=True)
 
     class Meta:
         model = NATSettings
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -326,4 +348,4 @@ class NATSettingsSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "device", "outbound_mode")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "device", "outbound_mode")

@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Model tests against a real DB (no mocks): creation, str, constraints, FK behaviour."""
 
+from __future__ import annotations
+
 from typing import Any
 
+from dcim.models import Device
 from django.db import transaction
 from django.db.models import ProtectedError
 from django.db.utils import IntegrityError
@@ -40,6 +43,8 @@ class AliasModelTest(TestCase):
 
 
 class FirewallRuleModelTest(TestCase):
+    device: Device
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.device = create_test_device("fw1")
@@ -102,6 +107,8 @@ class FirewallRuleModelTest(TestCase):
 
 
 class NATRuleModelTest(TestCase):
+    device: Device
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.device = create_test_device("nat1")
@@ -129,7 +136,7 @@ class NATRuleModelTest(TestCase):
 
 
 class FirewallCategoryModelTest(TestCase):
-    device: Any
+    device: Device
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -151,7 +158,7 @@ class FirewallCategoryModelTest(TestCase):
 
 
 class ManagementACLModelTest(TestCase):
-    device: Any
+    device: Device
 
     @classmethod
     def setUpTestData(cls) -> None:

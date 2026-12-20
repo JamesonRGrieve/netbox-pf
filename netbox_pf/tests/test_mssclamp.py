@@ -27,6 +27,12 @@ def make_interface(device: Device, name: str, kind: str = InterfaceTypeChoices.T
 
 
 class MSSClampModelTest(TestCase):
+    device: Device
+    other: Device
+    wan: Interface
+    segment: Interface
+    foreign: Interface
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.device = create_test_device("fw1")
@@ -45,7 +51,10 @@ class MSSClampModelTest(TestCase):
         c = MSSClamp(device=self.device, interface=self.segment, mss=1240)
         c.full_clean()
         c.save()
-        self.assertEqual(list(self.device.pf_mss_clamps.values_list("interface__name", "mss")), [("HOME_HOSTS", 1240)])
+        self.assertEqual(
+            list(MSSClamp.objects.filter(device=self.device).values_list("interface__name", "mss")),
+            [("HOME_HOSTS", 1240)],
+        )
 
     def test_interface_must_belong_to_device(self) -> None:
         with self.assertRaises(ValidationError) as ctx:

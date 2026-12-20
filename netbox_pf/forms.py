@@ -39,7 +39,7 @@ from .models import (
 class AliasForm(NetBoxModelForm):
     class Meta:
         model = Alias
-        fields = ("name", "type", "content", "detail", "description", "advanced", "tags")
+        fields: tuple[str, ...] = ("name", "type", "content", "detail", "description", "advanced", "tags")
 
 
 class FirewallRuleForm(NetBoxModelForm):
@@ -78,7 +78,7 @@ class FirewallRuleForm(NetBoxModelForm):
 
     class Meta:
         model = FirewallRule
-        fields = (
+        fields: tuple[str, ...] = (
             "device",
             "sequence",
             "action",
@@ -141,7 +141,7 @@ class NATRuleForm(NetBoxModelForm):
 
     class Meta:
         model = NATRule
-        fields = (
+        fields: tuple[str, ...] = (
             "device",
             "nat_type",
             "sequence",
@@ -209,7 +209,7 @@ class FirewallCategoryForm(NetBoxModelForm):
 
     class Meta:
         model = FirewallCategory
-        fields = ("device", "name", "color", "auto", "description", "tags")
+        fields: tuple[str, ...] = ("device", "name", "color", "auto", "description", "tags")
 
 
 class GatewayForm(NetBoxModelForm):
@@ -225,7 +225,7 @@ class GatewayForm(NetBoxModelForm):
 
     class Meta:
         model = Gateway
-        fields = (
+        fields: tuple[str, ...] = (
             "device",
             "name",
             "interface",
@@ -248,7 +248,7 @@ class GatewayGroupForm(NetBoxModelForm):
 
     class Meta:
         model = GatewayGroup
-        fields = ("device", "name", "trigger", "description", "tags")
+        fields: tuple[str, ...] = ("device", "name", "trigger", "description", "tags")
 
 
 class GatewayGroupMemberForm(NetBoxModelForm):
@@ -257,7 +257,7 @@ class GatewayGroupMemberForm(NetBoxModelForm):
 
     class Meta:
         model = GatewayGroupMember
-        fields = ("group", "gateway", "tier", "tags")
+        fields: tuple[str, ...] = ("group", "gateway", "tier", "tags")
 
 
 class FirewallCategoryFilterForm(NetBoxModelFilterSetForm):
@@ -312,7 +312,7 @@ class MSSClampForm(NetBoxModelForm):
 
     class Meta:
         model = MSSClamp
-        fields = ("device", "interface", "mss", "description", "tags")
+        fields: tuple[str, ...] = ("device", "interface", "mss", "description", "tags")
 
 
 class MSSClampFilterForm(NetBoxModelFilterSetForm):
@@ -338,7 +338,7 @@ class ResolverZoneForm(NetBoxModelForm):
 
     class Meta:
         model = ResolverZone
-        fields = ("device", "zone", "description", "tags")
+        fields: tuple[str, ...] = ("device", "zone", "description", "tags")
 
 
 class ResolverZoneFilterForm(NetBoxModelFilterSetForm):
@@ -362,7 +362,7 @@ class NATSettingsForm(NetBoxModelForm):
 
     class Meta:
         model = NATSettings
-        fields = ("device", "outbound_mode", "description", "tags")
+        fields: tuple[str, ...] = ("device", "outbound_mode", "description", "tags")
 
 
 class NATSettingsFilterForm(NetBoxModelFilterSetForm):

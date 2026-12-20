@@ -327,7 +327,7 @@ class FirewallCategory(NetBoxModel):
         ordering: ClassVar[list[str]] = ["device", "name"]
         verbose_name = "Firewall Category"
         verbose_name_plural = "Firewall Categories"
-        constraints = (
+        constraints: tuple[models.BaseConstraint, ...] = (
             models.UniqueConstraint(fields=["device", "name"], name="%(app_label)s_%(class)s_unique_device_name"),
         )
 
@@ -383,7 +383,7 @@ class ManagementACL(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["device", "source_network"]
         verbose_name = "Management ACL"
-        constraints = (
+        constraints: tuple[models.BaseConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["device", "source_network"],
                 name="netbox_pf_managementacl_unique_device_source",
@@ -426,7 +426,7 @@ class MSSClamp(NetBoxModel):
     description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ("device", "interface")
+        ordering: ClassVar[tuple[str, ...]] = ("device", "interface")
         verbose_name = "MSS clamp"
 
     def __str__(self) -> str:
@@ -457,9 +457,9 @@ class ResolverZone(NetBoxModel):
     description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ("device", "zone")
+        ordering: ClassVar[tuple[str, ...]] = ("device", "zone")
         verbose_name = "Resolver zone"
-        constraints = (
+        constraints: tuple[models.BaseConstraint, ...] = (
             models.UniqueConstraint(fields=("device", "zone"), name="%(app_label)s_%(class)s_unique_device_zone"),
         )
 
@@ -486,7 +486,7 @@ class NATSettings(NetBoxModel):
     description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ("device",)
+        ordering: ClassVar[tuple[str, ...]] = ("device",)
         verbose_name = "NAT settings"
         verbose_name_plural = "NAT settings"
 

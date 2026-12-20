@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from django.db.models import Model
 
+from dcim.models import Device
 from django.db import transaction
 from django.db.utils import IntegrityError
 from django.test import TestCase
@@ -19,6 +20,8 @@ from netbox_pf.tests.factories import make_zone
 
 
 class ResolverZoneModelTest(TestCase):
+    device: Device
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.device = create_test_device("fw1")
@@ -34,7 +37,7 @@ class ResolverZoneModelTest(TestCase):
         ResolverZone.objects.create(device=self.device, zone=self.lan)
         ResolverZone.objects.create(device=self.device, zone=self.mgmt)
         self.assertEqual(
-            set(self.device.resolver_zones.values_list("zone__name", flat=True)),
+            set(ResolverZone.objects.filter(device=self.device).values_list("zone__name", flat=True)),
             {"lan.example.com", "mgmt.example.com"},
         )
         self.assertEqual(list(self.lan.pf_resolver_zones.values_list("device__name", flat=True)), ["fw1"])

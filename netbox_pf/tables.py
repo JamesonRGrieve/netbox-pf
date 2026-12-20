@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 import django_tables2 as tables
+from django.db.models import Model
 from netbox.tables import NetBoxTable, columns
 
 from .models import (
@@ -26,7 +27,7 @@ class AliasTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:alias_list")
 
     class Meta(NetBoxTable.Meta):
-        model = Alias
+        model: type[Model] = Alias
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -52,7 +53,7 @@ class FirewallRuleTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:firewallrule_list")
 
     class Meta(NetBoxTable.Meta):
-        model = FirewallRule
+        model: type[Model] = FirewallRule
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -111,7 +112,7 @@ class NATRuleTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:natrule_list")
 
     class Meta(NetBoxTable.Meta):
-        model = NATRule
+        model: type[Model] = NATRule
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -165,7 +166,7 @@ class FirewallCategoryTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:firewallcategory_list")
 
     class Meta(NetBoxTable.Meta):
-        model = FirewallCategory
+        model: type[Model] = FirewallCategory
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -187,7 +188,7 @@ class GatewayTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:gateway_list")
 
     class Meta(NetBoxTable.Meta):
-        model = Gateway
+        model: type[Model] = Gateway
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -217,7 +218,7 @@ class GatewayGroupTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:gatewaygroup_list")
 
     class Meta(NetBoxTable.Meta):
-        model = GatewayGroup
+        model: type[Model] = GatewayGroup
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -238,7 +239,7 @@ class GatewayGroupMemberTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:gatewaygroupmember_list")
 
     class Meta(NetBoxTable.Meta):
-        model = GatewayGroupMember
+        model: type[Model] = GatewayGroupMember
         fields: Sequence[str] = ("pk", "id", "group", "gateway", "tier", "tags", "created", "last_updated")
         default_columns: Sequence[str] = ("group", "gateway", "tier")
 
@@ -250,7 +251,7 @@ class MSSClampTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:mssclamp_list")
 
     class Meta(NetBoxTable.Meta):
-        model = MSSClamp
+        model: type[Model] = MSSClamp
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -271,7 +272,7 @@ class ResolverZoneTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:resolverzone_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ResolverZone
+        model: type[Model] = ResolverZone
         fields: Sequence[str] = ("pk", "id", "device", "zone", "description", "tags", "created", "last_updated")
         default_columns: Sequence[str] = ("id", "device", "zone", "description")
 
@@ -282,7 +283,7 @@ class NATSettingsTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:natsettings_list")
 
     class Meta(NetBoxTable.Meta):
-        model = NATSettings
+        model: type[Model] = NATSettings
         fields: Sequence[str] = (
             "pk",
             "id",

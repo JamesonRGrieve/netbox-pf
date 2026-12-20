@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from utilities.querysets import RestrictedQuerySet
 
 from dcim.choices import InterfaceTypeChoices
-from dcim.models import Interface
+from dcim.models import Device, Interface
 from django.test import TestCase
 from utilities.testing import ChangeLoggedFilterSetTests, create_test_device
 
@@ -52,6 +52,9 @@ class AliasFilterSetTest(TestCase):
 
 
 class FirewallRuleFilterSetTest(TestCase):
+    device: Device
+    device2: Device
+
     queryset: RestrictedQuerySet[FirewallRule, FirewallRule] = FirewallRule.objects.all()
 
     @classmethod
@@ -123,6 +126,9 @@ class FirewallRuleFilterSetTest(TestCase):
 
 
 class NATRuleFilterSetTest(TestCase):
+    d1: Device
+    d2: Device
+
     queryset: RestrictedQuerySet[NATRule, NATRule] = NATRule.objects.all()
 
     @classmethod
@@ -146,6 +152,12 @@ class NATRuleFilterSetTest(TestCase):
 
 
 class MSSClampFilterSetTest(TestCase):
+    house: Device
+    shop: Device
+    bge4: Interface
+    house_hh: Interface
+    shop_hh: Interface
+
     queryset: RestrictedQuerySet[MSSClamp, MSSClamp] = MSSClamp.objects.all()
 
     @classmethod
@@ -186,6 +198,9 @@ class MSSClampFilterSetTest(TestCase):
 
 
 class ResolverZoneFilterSetTest(TestCase, ChangeLoggedFilterSetTests):
+    house: Device
+    shop: Device
+
     queryset: ClassVar[RestrictedQuerySet[ResolverZone, ResolverZone]] = ResolverZone.objects.all()
     filterset = ResolverZoneFilterSet
 

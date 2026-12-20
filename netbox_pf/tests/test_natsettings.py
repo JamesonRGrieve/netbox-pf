@@ -10,6 +10,7 @@ if TYPE_CHECKING:
 
 from typing import ClassVar
 
+from dcim.models import Device
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.utils import IntegrityError
@@ -22,6 +23,8 @@ from netbox_pf.models import NATSettings
 
 
 class NATSettingsModelTest(TestCase):
+    device: Device
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.device = create_test_device("nat-fw")
@@ -97,6 +100,9 @@ class NATSettingsViewTest(
 
 
 class NATSettingsFilterSetTest(TestCase):
+    a: Device
+    b: Device
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.a, cls.b = create_test_device("natf-a"), create_test_device("natf-b")

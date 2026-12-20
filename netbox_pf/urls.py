@@ -1,10 +1,17 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.urls import URLPattern
 from django.urls import path
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
 from . import models, views
 
-urlpatterns = [
+urlpatterns: list[URLPattern] = [
     # Aliases
     path("aliases/", views.AliasListView.as_view(), name="alias_list"),
     path("aliases/add/", views.AliasEditView.as_view(), name="alias_add"),
