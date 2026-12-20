@@ -26,6 +26,8 @@ class ManagementACLViewTest(
 ):
     form_data: ClassVar[dict[str, Any]]
     model: type[Model] = ManagementACL
+    # NetBox's helper compares a JSON column with the raw form text; ManagementACLFormTest checks the stored list.
+    validation_excluded_fields: ClassVar[list[str]] = ["interfaces"]
 
     def _get_base_url(self) -> str:
         return "plugins:netbox_pf:managementacl_{}"
