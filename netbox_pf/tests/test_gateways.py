@@ -46,7 +46,9 @@ class GatewayGroupModelTest(TestCase):
         GatewayGroupMember.objects.create(group=grp, gateway=self.wan1, tier=1)
         GatewayGroupMember.objects.create(group=grp, gateway=self.wan2, tier=2)
         self.assertEqual(grp.members.count(), 2)
-        self.assertEqual(grp.members.first().gateway, self.wan1)  # ordered by tier
+        first = grp.members.first()
+        assert first is not None
+        self.assertEqual(first.gateway, self.wan1)  # ordered by tier
 
     def test_member_url_is_its_own_detail_page(self) -> None:
         """A member links to its own detail page, not to its group's."""
