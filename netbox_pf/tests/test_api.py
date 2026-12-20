@@ -197,7 +197,9 @@ class MSSClampAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
         other = create_test_device("fw2")
         foreign = Interface.objects.create(device=other, name="vlan003", type=InterfaceTypeChoices.TYPE_VIRTUAL)
         self.add_permissions("netbox_pf.add_mssclamp")
-        data = {"device": MSSClamp.objects.first().device_id, "interface": foreign.pk, "mss": 1360}
+        clamp = MSSClamp.objects.first()
+        assert clamp is not None
+        data = {"device": clamp.device_id, "interface": foreign.pk, "mss": 1360}
         response = self.client.post(self._get_list_url(), data, format="json", **self.header)
         self.assertHttpStatus(response, 400)
         self.assertIn("interface", response.json())
@@ -229,6 +231,7 @@ class ResolverZoneAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
 
     def test_rejects_duplicate_device_zone(self):
         existing = ResolverZone.objects.first()
+        assert existing is not None
         self.add_permissions("netbox_pf.add_resolverzone")
         data = {"device": existing.device_id, "zone": existing.zone_id}
         response = self.client.post(self._get_list_url(), data, format="json", **self.header)
