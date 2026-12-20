@@ -22,17 +22,14 @@ class _PluginAPI:
     view_namespace = "plugins-api:netbox_pf"
 
 
-_CRUD = (
+class AliasAPITest(
     _PluginAPI,
     APIViewTestCases.GetObjectViewTestCase,
     APIViewTestCases.ListObjectsViewTestCase,
     APIViewTestCases.CreateObjectViewTestCase,
     APIViewTestCases.UpdateObjectViewTestCase,
     APIViewTestCases.DeleteObjectViewTestCase,
-)
-
-
-class AliasAPITest(*_CRUD):
+):
     model = Alias
     brief_fields: ClassVar[Any] = ["display", "id", "name", "type", "url"]
     create_data: ClassVar[Any] = [
@@ -53,7 +50,14 @@ class AliasAPITest(*_CRUD):
         )
 
 
-class FirewallRuleAPITest(*_CRUD):
+class FirewallRuleAPITest(
+    _PluginAPI,
+    APIViewTestCases.GetObjectViewTestCase,
+    APIViewTestCases.ListObjectsViewTestCase,
+    APIViewTestCases.CreateObjectViewTestCase,
+    APIViewTestCases.UpdateObjectViewTestCase,
+    APIViewTestCases.DeleteObjectViewTestCase,
+):
     model = FirewallRule
     brief_fields: ClassVar[Any] = ["action", "device", "display", "id", "sequence", "url"]
     bulk_update_data: ClassVar[Any] = {"log": True}
@@ -91,7 +95,14 @@ class FirewallRuleAPITest(*_CRUD):
         ]
 
 
-class NATRuleAPITest(*_CRUD):
+class NATRuleAPITest(
+    _PluginAPI,
+    APIViewTestCases.GetObjectViewTestCase,
+    APIViewTestCases.ListObjectsViewTestCase,
+    APIViewTestCases.CreateObjectViewTestCase,
+    APIViewTestCases.UpdateObjectViewTestCase,
+    APIViewTestCases.DeleteObjectViewTestCase,
+):
     model = NATRule
     brief_fields: ClassVar[Any] = ["device", "display", "id", "nat_type", "sequence", "url"]
     bulk_update_data: ClassVar[Any] = {"disabled": True}

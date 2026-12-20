@@ -2,6 +2,8 @@
 """MSSClamp model + UI view tests against a real DB (no mocks): interface/device consistency,
 one clamp per interface, the MSS bounds, cascades, and the generic object views."""
 
+from typing import Any, cast
+
 from dcim.choices import InterfaceTypeChoices
 from dcim.models import Device, Interface
 from django.core.exceptions import ValidationError
@@ -30,7 +32,7 @@ class MSSClampModelTest(TestCase):
         c = MSSClamp.objects.create(device=self.device, interface=self.wan, mss=1340)
         self.assertEqual(str(c), f"{self.device}: bge4")
         self.assertIn("/plugins/pf/mss-clamps/", c.get_absolute_url())
-        self.assertEqual(self.wan.pf_mss_clamp, c)
+        self.assertEqual(cast("Any", self.wan).pf_mss_clamp, c)
 
     def test_segment_gateway_interface(self):
         c = MSSClamp(device=self.device, interface=self.segment, mss=1240)

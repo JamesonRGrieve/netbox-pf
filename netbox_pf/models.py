@@ -1,13 +1,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Native pf/OPNsense firewall model. Each pf field is a real column → zero-loss SoT."""
 
-from typing import Any, ClassVar
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
+
+if TYPE_CHECKING:
+    from django.db.models.manager import RelatedManager
 
 from .choices import (
     AliasTypeChoices,
@@ -229,6 +234,8 @@ class Gateway(NetBoxModel):
 class GatewayGroup(NetBoxModel):
     """A gateway group for multi-WAN failover / load-balancing; members are placed at tiers."""
 
+    members: RelatedManager[GatewayGroupMember]
+
     device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="pf_gateway_groups")
     name = models.CharField(max_length=64)
     trigger = models.CharField(max_length=20, choices=GatewayTriggerChoices, default=GatewayTriggerChoices.DOWN)
@@ -334,6 +341,9 @@ class MSSClamp(NetBoxModel):
     device interface, or the gateway interface of an overlay segment, which the pipeline realizes
     on that box's segment bridge."""
 
+    device_id: int
+    interface_id: int
+
     device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="pf_mss_clamps")
     interface = models.OneToOneField(
         "dcim.Interface",
@@ -366,6 +376,9 @@ class MSSClamp(NetBoxModel):
 class ResolverZone(NetBoxModel):
     """A netbox-dns zone served by a firewall's resolver (Unbound): the pipeline derives the box's
     host overrides from the A/AAAA records of every zone assigned to the device."""
+
+    device_id: int
+    zone_id: int
 
     device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="resolver_zones")
     zone = models.ForeignKey("netbox_dns.Zone", on_delete=models.CASCADE, related_name="pf_resolver_zones")
