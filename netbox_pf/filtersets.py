@@ -36,7 +36,7 @@ from .models import (
 
 class AliasFilterSet(NetBoxModelFilterSet):
     # Choice fields are multi-value (`?type=host&type=network`), like the FK filters below.
-    type = django_filters.MultipleChoiceFilter(choices=AliasTypeChoices)
+    type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=AliasTypeChoices)
 
     class Meta:
         model = Alias
@@ -50,30 +50,32 @@ class FirewallRuleFilterSet(NetBoxModelFilterSet):
     # Explicit FK filters: django-filter does NOT derive `<fk>_id` from a bare FK in
     # Meta.fields, so `?device_id=` was silently ignored (returned all rules). NetBox
     # convention is `<fk>_id` (by PK) + `<fk>` (by natural key).
-    device_id = django_filters.ModelMultipleChoiceFilter(
+    device_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device",
         queryset=Device.objects.all(),
         label="Device (ID)",
     )
-    device = django_filters.ModelMultipleChoiceFilter(
+    device: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device__name",
         to_field_name="name",
         queryset=Device.objects.all(),
         label="Device (name)",
     )
-    source_alias_id = django_filters.ModelMultipleChoiceFilter(
+    source_alias_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="source_alias",
         queryset=Alias.objects.all(),
         label="Source alias (ID)",
     )
-    destination_alias_id = django_filters.ModelMultipleChoiceFilter(
+    destination_alias_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="destination_alias",
         queryset=Alias.objects.all(),
         label="Destination alias (ID)",
     )
-    action = django_filters.MultipleChoiceFilter(choices=FirewallActionChoices)
-    source_type = django_filters.MultipleChoiceFilter(choices=EndpointTypeChoices)
-    destination_type = django_filters.MultipleChoiceFilter(choices=EndpointTypeChoices)
+    action: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=FirewallActionChoices)
+    source_type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=EndpointTypeChoices)
+    destination_type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=EndpointTypeChoices
+    )
 
     class Meta:
         model = FirewallRule
@@ -112,18 +114,18 @@ class FirewallRuleFilterSet(NetBoxModelFilterSet):
 
 
 class NATRuleFilterSet(NetBoxModelFilterSet):
-    device_id = django_filters.ModelMultipleChoiceFilter(
+    device_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device",
         queryset=Device.objects.all(),
         label="Device (ID)",
     )
-    device = django_filters.ModelMultipleChoiceFilter(
+    device: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device__name",
         to_field_name="name",
         queryset=Device.objects.all(),
         label="Device (name)",
     )
-    nat_type = django_filters.MultipleChoiceFilter(choices=NATTypeChoices)
+    nat_type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=NATTypeChoices)
 
     class Meta:
         model = NATRule
@@ -152,10 +154,10 @@ class NATRuleFilterSet(NetBoxModelFilterSet):
 
 
 class FirewallCategoryFilterSet(NetBoxModelFilterSet):
-    device_id = django_filters.ModelMultipleChoiceFilter(
+    device_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device", queryset=Device.objects.all(), label="Device (ID)"
     )
-    device = django_filters.ModelMultipleChoiceFilter(
+    device: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device__name", to_field_name="name", queryset=Device.objects.all(), label="Device (name)"
     )
 
@@ -168,10 +170,10 @@ class FirewallCategoryFilterSet(NetBoxModelFilterSet):
 
 
 class GatewayFilterSet(NetBoxModelFilterSet):
-    device_id = django_filters.ModelMultipleChoiceFilter(
+    device_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device", queryset=Device.objects.all(), label="Device (ID)"
     )
-    device = django_filters.ModelMultipleChoiceFilter(
+    device: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device__name", to_field_name="name", queryset=Device.objects.all(), label="Device (name)"
     )
 
@@ -186,10 +188,10 @@ class GatewayFilterSet(NetBoxModelFilterSet):
 
 
 class GatewayGroupFilterSet(NetBoxModelFilterSet):
-    device_id = django_filters.ModelMultipleChoiceFilter(
+    device_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device", queryset=Device.objects.all(), label="Device (ID)"
     )
-    device = django_filters.ModelMultipleChoiceFilter(
+    device: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device__name", to_field_name="name", queryset=Device.objects.all(), label="Device (name)"
     )
 
@@ -202,10 +204,10 @@ class GatewayGroupFilterSet(NetBoxModelFilterSet):
 
 
 class GatewayGroupMemberFilterSet(NetBoxModelFilterSet):
-    group_id = django_filters.ModelMultipleChoiceFilter(
+    group_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="group", queryset=GatewayGroup.objects.all(), label="Group (ID)"
     )
-    gateway_id = django_filters.ModelMultipleChoiceFilter(
+    gateway_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="gateway", queryset=Gateway.objects.all(), label="Gateway (ID)"
     )
 
@@ -218,7 +220,7 @@ class GatewayGroupMemberFilterSet(NetBoxModelFilterSet):
 
 
 class ManagementACLFilterSet(NetBoxModelFilterSet):
-    device_id = django_filters.ModelMultipleChoiceFilter(
+    device_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device", queryset=Device.objects.all(), label="Device (ID)"
     )
 
@@ -231,13 +233,13 @@ class ManagementACLFilterSet(NetBoxModelFilterSet):
 
 
 class MSSClampFilterSet(NetBoxModelFilterSet):
-    device_id = django_filters.ModelMultipleChoiceFilter(
+    device_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device", queryset=Device.objects.all(), label="Device (ID)"
     )
-    device = django_filters.ModelMultipleChoiceFilter(
+    device: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device__name", to_field_name="name", queryset=Device.objects.all(), label="Device (name)"
     )
-    interface_id = django_filters.ModelMultipleChoiceFilter(
+    interface_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="interface", queryset=Interface.objects.all(), label="Interface (ID)"
     )
 
@@ -252,16 +254,16 @@ class MSSClampFilterSet(NetBoxModelFilterSet):
 
 
 class ResolverZoneFilterSet(NetBoxModelFilterSet):
-    device_id = django_filters.ModelMultipleChoiceFilter(
+    device_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device", queryset=Device.objects.all(), label="Device (ID)"
     )
-    device = django_filters.ModelMultipleChoiceFilter(
+    device: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device__name", to_field_name="name", queryset=Device.objects.all(), label="Device (name)"
     )
-    zone_id = django_filters.ModelMultipleChoiceFilter(
+    zone_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="zone", queryset=Zone.objects.all(), label="Zone (ID)"
     )
-    zone = django_filters.ModelMultipleChoiceFilter(
+    zone: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="zone__name", to_field_name="name", queryset=Zone.objects.all(), label="Zone (name)"
     )
 
@@ -276,13 +278,15 @@ class ResolverZoneFilterSet(NetBoxModelFilterSet):
 
 
 class NATSettingsFilterSet(NetBoxModelFilterSet):
-    device_id = django_filters.ModelMultipleChoiceFilter(
+    device_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device", queryset=Device.objects.all(), label="Device (ID)"
     )
-    device = django_filters.ModelMultipleChoiceFilter(
+    device: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="device__name", to_field_name="name", queryset=Device.objects.all(), label="Device (name)"
     )
-    outbound_mode = django_filters.MultipleChoiceFilter(choices=OutboundNATModeChoices)
+    outbound_mode: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=OutboundNATModeChoices
+    )
 
     class Meta:
         model = NATSettings

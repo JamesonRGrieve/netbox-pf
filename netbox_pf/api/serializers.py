@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+
+from __future__ import annotations
+
 from dcim.api.serializers import DeviceSerializer, InterfaceSerializer
 from netbox.api.serializers import NetBoxModelSerializer
 from netbox_dns.api.serializers import ZoneSerializer
@@ -44,9 +47,9 @@ class AliasSerializer(NetBoxModelSerializer):
 
 class FirewallRuleSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:firewallrule-detail")
-    device = DeviceSerializer(nested=True)
-    source_alias = AliasSerializer(nested=True, required=False, allow_null=True)
-    destination_alias = AliasSerializer(nested=True, required=False, allow_null=True)
+    device: DeviceSerializer = DeviceSerializer(nested=True)
+    source_alias: AliasSerializer = AliasSerializer(nested=True, required=False, allow_null=True)
+    destination_alias: AliasSerializer = AliasSerializer(nested=True, required=False, allow_null=True)
 
     class Meta:
         model = FirewallRule
@@ -99,7 +102,7 @@ class FirewallRuleSerializer(NetBoxModelSerializer):
 
 class NATRuleSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:natrule-detail")
-    device = DeviceSerializer(nested=True)
+    device: DeviceSerializer = DeviceSerializer(nested=True)
 
     class Meta:
         model = NATRule
@@ -142,7 +145,7 @@ class NATRuleSerializer(NetBoxModelSerializer):
 
 class GatewaySerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:gateway-detail")
-    device = DeviceSerializer(nested=True)
+    device: DeviceSerializer = DeviceSerializer(nested=True)
 
     class Meta:
         model = Gateway
@@ -173,7 +176,7 @@ class GatewaySerializer(NetBoxModelSerializer):
 
 class GatewayGroupSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:gatewaygroup-detail")
-    device = DeviceSerializer(nested=True)
+    device: DeviceSerializer = DeviceSerializer(nested=True)
 
     class Meta:
         model = GatewayGroup
@@ -195,7 +198,7 @@ class GatewayGroupSerializer(NetBoxModelSerializer):
 
 class FirewallCategorySerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:firewallcategory-detail")
-    device = DeviceSerializer(nested=True)
+    device: DeviceSerializer = DeviceSerializer(nested=True)
 
     class Meta:
         model = FirewallCategory
@@ -218,8 +221,8 @@ class FirewallCategorySerializer(NetBoxModelSerializer):
 
 class GatewayGroupMemberSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:gatewaygroupmember-detail")
-    group = GatewayGroupSerializer(nested=True)
-    gateway = GatewaySerializer(nested=True)
+    group: GatewayGroupSerializer = GatewayGroupSerializer(nested=True)
+    gateway: GatewaySerializer = GatewaySerializer(nested=True)
 
     class Meta:
         model = GatewayGroupMember
@@ -240,7 +243,7 @@ class GatewayGroupMemberSerializer(NetBoxModelSerializer):
 
 class ManagementACLSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:managementacl-detail")
-    device = DeviceSerializer(nested=True)
+    device: DeviceSerializer = DeviceSerializer(nested=True)
 
     class Meta:
         model = ManagementACL
@@ -262,8 +265,8 @@ class ManagementACLSerializer(NetBoxModelSerializer):
 
 class MSSClampSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:mssclamp-detail")
-    device = DeviceSerializer(nested=True)
-    interface = InterfaceSerializer(nested=True)
+    device: DeviceSerializer = DeviceSerializer(nested=True)
+    interface: InterfaceSerializer = InterfaceSerializer(nested=True)
 
     class Meta:
         model = MSSClamp
@@ -285,8 +288,8 @@ class MSSClampSerializer(NetBoxModelSerializer):
 
 class ResolverZoneSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:resolverzone-detail")
-    device = DeviceSerializer(nested=True)
-    zone = ZoneSerializer(nested=True)
+    device: DeviceSerializer = DeviceSerializer(nested=True)
+    zone: ZoneSerializer = ZoneSerializer(nested=True)
 
     class Meta:
         model = ResolverZone
@@ -307,7 +310,7 @@ class ResolverZoneSerializer(NetBoxModelSerializer):
 
 class NATSettingsSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pf-api:natsettings-detail")
-    device = DeviceSerializer(nested=True)
+    device: DeviceSerializer = DeviceSerializer(nested=True)
 
     class Meta:
         model = NATSettings

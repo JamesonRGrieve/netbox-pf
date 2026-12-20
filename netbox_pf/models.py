@@ -33,15 +33,17 @@ class Alias(NetBoxModel):
     interface, categories, …) lives in ``advanced`` for zero-loss round-trip.
     """
 
-    name = models.CharField(max_length=128, unique=True)
-    type = models.CharField(max_length=16, choices=AliasTypeChoices)
-    content = models.TextField(
+    name: models.CharField[str] = models.CharField(max_length=128, unique=True)
+    type: models.CharField[str] = models.CharField(max_length=16, choices=AliasTypeChoices)
+    content: models.TextField[str] = models.TextField(
         blank=True,
         help_text="Members, one per line or comma-separated; may name other aliases (nesting).",
     )
-    detail = models.TextField(blank=True, help_text="Per-member descriptions (pfSense), aligned to content.")
-    description = models.CharField(max_length=200, blank=True)
-    advanced = models.JSONField(
+    detail: models.TextField[str] = models.TextField(
+        blank=True, help_text="Per-member descriptions (pfSense), aligned to content."
+    )
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
+    advanced: models.JSONField[Any] = models.JSONField(
         default=dict, blank=True, help_text="Lossless catch-all (proto, interface, categories, …)."
     )
 
@@ -67,53 +69,73 @@ class FirewallRule(NetBoxModel):
     which dialect it came from.
     """
 
-    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="pf_firewall_rules")
-    sequence = models.PositiveIntegerField(
+    device: models.ForeignKey[Any] = models.ForeignKey(
+        "dcim.Device", on_delete=models.CASCADE, related_name="pf_firewall_rules"
+    )
+    sequence: models.PositiveIntegerField[int] = models.PositiveIntegerField(
         validators=[MinValueValidator(0)], help_text="Evaluation order within the device."
     )
-    action = models.CharField(max_length=8, choices=FirewallActionChoices)
-    disabled = models.BooleanField(default=False)
-    quick = models.BooleanField(default=True, help_text="pf first-match-wins for this rule.")
+    action: models.CharField[str] = models.CharField(max_length=8, choices=FirewallActionChoices)
+    disabled: models.BooleanField[bool] = models.BooleanField(default=False)
+    quick: models.BooleanField[bool] = models.BooleanField(default=True, help_text="pf first-match-wins for this rule.")
 
     # Binding
-    interface = models.CharField(max_length=512, blank=True, help_text="pf interface(s), comma-separated (raw).")
-    floating = models.BooleanField(default=False)
-    direction = models.CharField(max_length=4, choices=DirectionChoices, default=DirectionChoices.IN)
-    ipprotocol = models.CharField(max_length=8, choices=IPProtocolChoices, default=IPProtocolChoices.INET)
-    protocol = models.CharField(max_length=32, blank=True, help_text="tcp/udp/tcp-udp/icmp/esp/…; blank = any.")
+    interface: models.CharField[str] = models.CharField(
+        max_length=512, blank=True, help_text="pf interface(s), comma-separated (raw)."
+    )
+    floating: models.BooleanField[bool] = models.BooleanField(default=False)
+    direction: models.CharField[str] = models.CharField(
+        max_length=4, choices=DirectionChoices, default=DirectionChoices.IN
+    )
+    ipprotocol: models.CharField[str] = models.CharField(
+        max_length=8, choices=IPProtocolChoices, default=IPProtocolChoices.INET
+    )
+    protocol: models.CharField[str] = models.CharField(
+        max_length=32, blank=True, help_text="tcp/udp/tcp-udp/icmp/esp/…; blank = any."
+    )
 
     # Source (polymorphic pf endpoint)
-    source_type = models.CharField(max_length=16, choices=EndpointTypeChoices, default=EndpointTypeChoices.ANY)
-    source = models.CharField(max_length=255, blank=True, help_text="CIDR/host/interface value.")
+    source_type: models.CharField[str] = models.CharField(
+        max_length=16, choices=EndpointTypeChoices, default=EndpointTypeChoices.ANY
+    )
+    source: models.CharField[str] = models.CharField(max_length=255, blank=True, help_text="CIDR/host/interface value.")
     source_alias = models.ForeignKey(Alias, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
-    source_invert = models.BooleanField(default=False)
-    source_port = models.CharField(max_length=128, blank=True)
+    source_invert: models.BooleanField[bool] = models.BooleanField(default=False)
+    source_port: models.CharField[str] = models.CharField(max_length=128, blank=True)
 
     # Destination (polymorphic pf endpoint)
-    destination_type = models.CharField(max_length=16, choices=EndpointTypeChoices, default=EndpointTypeChoices.ANY)
-    destination = models.CharField(max_length=255, blank=True)
+    destination_type: models.CharField[str] = models.CharField(
+        max_length=16, choices=EndpointTypeChoices, default=EndpointTypeChoices.ANY
+    )
+    destination: models.CharField[str] = models.CharField(max_length=255, blank=True)
     destination_alias = models.ForeignKey(Alias, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
-    destination_invert = models.BooleanField(default=False)
-    destination_port = models.CharField(max_length=128, blank=True)
+    destination_invert: models.BooleanField[bool] = models.BooleanField(default=False)
+    destination_port: models.CharField[str] = models.CharField(max_length=128, blank=True)
 
     # pf-specific advanced fields (the "holes" no foreign ACL model has)
-    gateway = models.CharField(max_length=128, blank=True, help_text="Policy-route gateway.")
-    log = models.BooleanField(default=False)
-    statetype = models.CharField(max_length=32, blank=True)
-    sched = models.CharField(max_length=128, blank=True)
-    tcpflags = models.CharField(max_length=64, blank=True)
-    icmptype = models.CharField(max_length=255, blank=True)
-    reply_to = models.CharField(max_length=128, blank=True)
-    tag = models.CharField(max_length=128, blank=True, help_text="Tag to set on matching packets.")
-    tagged = models.CharField(max_length=128, blank=True, help_text="Match packets already carrying this tag.")
-    os = models.CharField(max_length=64, blank=True, help_text="OS fingerprint match.")
-    description = models.CharField(max_length=255, blank=True)
+    gateway: models.CharField[str] = models.CharField(max_length=128, blank=True, help_text="Policy-route gateway.")
+    log: models.BooleanField[bool] = models.BooleanField(default=False)
+    statetype: models.CharField[str] = models.CharField(max_length=32, blank=True)
+    sched: models.CharField[str] = models.CharField(max_length=128, blank=True)
+    tcpflags: models.CharField[str] = models.CharField(max_length=64, blank=True)
+    icmptype: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    reply_to: models.CharField[str] = models.CharField(max_length=128, blank=True)
+    tag: models.CharField[str] = models.CharField(
+        max_length=128, blank=True, help_text="Tag to set on matching packets."
+    )
+    tagged: models.CharField[str] = models.CharField(
+        max_length=128, blank=True, help_text="Match packets already carrying this tag."
+    )
+    os: models.CharField[str] = models.CharField(max_length=64, blank=True, help_text="OS fingerprint match.")
+    description: models.CharField[str] = models.CharField(max_length=255, blank=True)
 
     # Platform-specific rule identity (kept verbatim for round-trip)
-    tracker = models.CharField(max_length=64, blank=True, help_text="pfSense rule tracker ID.")
-    uuid = models.CharField(max_length=64, blank=True, help_text="OPNsense MVC rule UUID.")
-    associated_rule_id = models.CharField(max_length=64, blank=True, help_text="Linked NAT/assoc rule id.")
-    advanced = models.JSONField(
+    tracker: models.CharField[str] = models.CharField(max_length=64, blank=True, help_text="pfSense rule tracker ID.")
+    uuid: models.CharField[str] = models.CharField(max_length=64, blank=True, help_text="OPNsense MVC rule UUID.")
+    associated_rule_id: models.CharField[str] = models.CharField(
+        max_length=64, blank=True, help_text="Linked NAT/assoc rule id."
+    )
+    advanced: models.JSONField[Any] = models.JSONField(
         default=dict,
         blank=True,
         help_text="Lossless catch-all for long-tail pf options (max-states, statetimeout, "
@@ -141,39 +163,57 @@ class NATRule(NetBoxModel):
     column and ``advanced`` (JSON) holds the long-tail, so a NAT entry round-trips losslessly.
     """
 
-    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="pf_nat_rules")
-    nat_type = models.CharField(max_length=16, choices=NATTypeChoices)
-    sequence = models.PositiveIntegerField(
+    device: models.ForeignKey[Any] = models.ForeignKey(
+        "dcim.Device", on_delete=models.CASCADE, related_name="pf_nat_rules"
+    )
+    nat_type: models.CharField[str] = models.CharField(max_length=16, choices=NATTypeChoices)
+    sequence: models.PositiveIntegerField[int] = models.PositiveIntegerField(
         validators=[MinValueValidator(0)], help_text="Order within the device's NAT table of this type."
     )
-    disabled = models.BooleanField(default=False)
-    interface = models.CharField(max_length=128, blank=True, help_text="pf interface (raw).")
-    ipprotocol = models.CharField(max_length=8, blank=True, help_text="inet/inet6 (port-forward).")
-    protocol = models.CharField(max_length=32, blank=True, help_text="tcp/udp/…; blank = any.")
+    disabled: models.BooleanField[bool] = models.BooleanField(default=False)
+    interface: models.CharField[str] = models.CharField(max_length=128, blank=True, help_text="pf interface (raw).")
+    ipprotocol: models.CharField[str] = models.CharField(
+        max_length=8, blank=True, help_text="inet/inet6 (port-forward)."
+    )
+    protocol: models.CharField[str] = models.CharField(max_length=32, blank=True, help_text="tcp/udp/…; blank = any.")
 
     # Match (original packet)
-    source = models.CharField(max_length=255, blank=True)
-    source_port = models.CharField(max_length=128, blank=True)
-    destination = models.CharField(max_length=255, blank=True)
-    destination_port = models.CharField(max_length=128, blank=True)
+    source: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    source_port: models.CharField[str] = models.CharField(max_length=128, blank=True)
+    destination: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    destination_port: models.CharField[str] = models.CharField(max_length=128, blank=True)
 
     # Translation
-    target = models.CharField(max_length=255, blank=True, help_text="Translation/redirect target (NAT IP/subnet).")
-    local_port = models.CharField(max_length=128, blank=True, help_text="Port-forward redirect (internal) port.")
-    target_subnet = models.CharField(max_length=64, blank=True, help_text="Outbound translation subnet bits.")
-    external = models.CharField(max_length=255, blank=True, help_text="1:1 external address.")
+    target: models.CharField[str] = models.CharField(
+        max_length=255, blank=True, help_text="Translation/redirect target (NAT IP/subnet)."
+    )
+    local_port: models.CharField[str] = models.CharField(
+        max_length=128, blank=True, help_text="Port-forward redirect (internal) port."
+    )
+    target_subnet: models.CharField[str] = models.CharField(
+        max_length=64, blank=True, help_text="Outbound translation subnet bits."
+    )
+    external: models.CharField[str] = models.CharField(max_length=255, blank=True, help_text="1:1 external address.")
 
     # Options
-    nat_port = models.CharField(max_length=128, blank=True, help_text="Outbound static NAT port.")
-    static_nat_port = models.BooleanField(default=False)
-    nonat = models.BooleanField(default=False, help_text="Outbound: do-not-NAT (exclusion) rule.")
-    nordr = models.BooleanField(default=False, help_text="Port-forward: no redirect (negate).")
-    nosync = models.BooleanField(default=False, help_text="Do not sync to CARP peer.")
-    natreflection = models.CharField(max_length=32, blank=True)
-    poolopts = models.CharField(max_length=64, blank=True, help_text="Outbound pool option.")
-    associated_rule_id = models.CharField(max_length=64, blank=True, help_text="Linked firewall rule (port-forward).")
-    description = models.CharField(max_length=255, blank=True)
-    advanced = models.JSONField(
+    nat_port: models.CharField[str] = models.CharField(
+        max_length=128, blank=True, help_text="Outbound static NAT port."
+    )
+    static_nat_port: models.BooleanField[bool] = models.BooleanField(default=False)
+    nonat: models.BooleanField[bool] = models.BooleanField(
+        default=False, help_text="Outbound: do-not-NAT (exclusion) rule."
+    )
+    nordr: models.BooleanField[bool] = models.BooleanField(
+        default=False, help_text="Port-forward: no redirect (negate)."
+    )
+    nosync: models.BooleanField[bool] = models.BooleanField(default=False, help_text="Do not sync to CARP peer.")
+    natreflection: models.CharField[str] = models.CharField(max_length=32, blank=True)
+    poolopts: models.CharField[str] = models.CharField(max_length=64, blank=True, help_text="Outbound pool option.")
+    associated_rule_id: models.CharField[str] = models.CharField(
+        max_length=64, blank=True, help_text="Linked firewall rule (port-forward)."
+    )
+    description: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    advanced: models.JSONField[Any] = models.JSONField(
         default=dict, blank=True, help_text="Lossless catch-all (source_hash_key, natport ranges, …)."
     )
 
@@ -197,27 +237,41 @@ class Gateway(NetBoxModel):
     optional health monitoring and multi-WAN weighting/priority. netbox-routing models static
     routes but has no gateway concept; this is the OPNsense gateway surface, lossless."""
 
-    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="pf_gateways")
-    name = models.CharField(max_length=64)
-    interface = models.CharField(max_length=64, help_text="pf interface the gateway is reached on.")
+    device: models.ForeignKey[Any] = models.ForeignKey(
+        "dcim.Device", on_delete=models.CASCADE, related_name="pf_gateways"
+    )
+    name: models.CharField[str] = models.CharField(max_length=64)
+    interface: models.CharField[str] = models.CharField(
+        max_length=64, help_text="pf interface the gateway is reached on."
+    )
     address = models.GenericIPAddressField(
         null=True, blank=True, help_text="Gateway IP (blank = dynamic / interface-assigned)."
     )
-    ipprotocol = models.CharField(max_length=8, choices=IPProtocolChoices, default=IPProtocolChoices.INET)
+    ipprotocol: models.CharField[str] = models.CharField(
+        max_length=8, choices=IPProtocolChoices, default=IPProtocolChoices.INET
+    )
     monitor_ip = models.GenericIPAddressField(
         null=True, blank=True, help_text="Address to probe for health (blank = the gateway IP)."
     )
-    monitor_disable = models.BooleanField(
+    monitor_disable: models.BooleanField[bool] = models.BooleanField(
         default=False,
         help_text="Disable dpinger health monitoring (pfSense monitor_disable / OPNsense disable "
         "monitoring) — for a gateway whose next-hop does not answer ICMP, e.g. a WG tunnel peer.",
     )
-    weight = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1)])
-    priority = models.PositiveSmallIntegerField(default=255, help_text="pf gateway priority; lower is preferred.")
-    far_gateway = models.BooleanField(default=False, help_text="Gateway is outside the interface subnet.")
-    default_gateway = models.BooleanField(default=False, help_text="Use as the system default gateway.")
-    disabled = models.BooleanField(default=False)
-    description = models.CharField(max_length=200, blank=True)
+    weight: models.PositiveSmallIntegerField[int] = models.PositiveSmallIntegerField(
+        default=1, validators=[MinValueValidator(1)]
+    )
+    priority: models.PositiveSmallIntegerField[int] = models.PositiveSmallIntegerField(
+        default=255, help_text="pf gateway priority; lower is preferred."
+    )
+    far_gateway: models.BooleanField[bool] = models.BooleanField(
+        default=False, help_text="Gateway is outside the interface subnet."
+    )
+    default_gateway: models.BooleanField[bool] = models.BooleanField(
+        default=False, help_text="Use as the system default gateway."
+    )
+    disabled: models.BooleanField[bool] = models.BooleanField(default=False)
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["device", "name"]
@@ -236,10 +290,14 @@ class GatewayGroup(NetBoxModel):
 
     members: RelatedManager[GatewayGroupMember]
 
-    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="pf_gateway_groups")
-    name = models.CharField(max_length=64)
-    trigger = models.CharField(max_length=20, choices=GatewayTriggerChoices, default=GatewayTriggerChoices.DOWN)
-    description = models.CharField(max_length=200, blank=True)
+    device: models.ForeignKey[Any] = models.ForeignKey(
+        "dcim.Device", on_delete=models.CASCADE, related_name="pf_gateway_groups"
+    )
+    name: models.CharField[str] = models.CharField(max_length=64)
+    trigger: models.CharField[str] = models.CharField(
+        max_length=20, choices=GatewayTriggerChoices, default=GatewayTriggerChoices.DOWN
+    )
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["device", "name"]
@@ -257,11 +315,13 @@ class FirewallCategory(NetBoxModel):
     """An OPNsense firewall category: a named, optionally-colored tag used to group rules
     in the GUI. ``auto`` marks categories OPNsense created/manages internally."""
 
-    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="firewall_categories")
-    name = models.CharField(max_length=128)
-    color = models.CharField(max_length=6, blank=True, help_text="Hex color without #")
-    auto = models.BooleanField(default=False)
-    description = models.CharField(max_length=200, blank=True)
+    device: models.ForeignKey[Any] = models.ForeignKey(
+        "dcim.Device", on_delete=models.CASCADE, related_name="firewall_categories"
+    )
+    name: models.CharField[str] = models.CharField(max_length=128)
+    color: models.CharField[str] = models.CharField(max_length=6, blank=True, help_text="Hex color without #")
+    auto: models.BooleanField[bool] = models.BooleanField(default=False)
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["device", "name"]
@@ -281,9 +341,13 @@ class FirewallCategory(NetBoxModel):
 class GatewayGroupMember(NetBoxModel):
     """Membership of a Gateway in a GatewayGroup at a failover tier (1 = primary)."""
 
-    group = models.ForeignKey(GatewayGroup, on_delete=models.CASCADE, related_name="members")
-    gateway = models.ForeignKey(Gateway, on_delete=models.PROTECT, related_name="group_memberships")
-    tier = models.PositiveSmallIntegerField(
+    group: models.ForeignKey[GatewayGroup] = models.ForeignKey(
+        GatewayGroup, on_delete=models.CASCADE, related_name="members"
+    )
+    gateway: models.ForeignKey[Gateway] = models.ForeignKey(
+        Gateway, on_delete=models.PROTECT, related_name="group_memberships"
+    )
+    tier: models.PositiveSmallIntegerField[int] = models.PositiveSmallIntegerField(
         default=1, validators=[MinValueValidator(1)], help_text="Failover tier; lower is preferred."
     )
 
@@ -303,16 +367,18 @@ class ManagementACL(NetBoxModel):
     """A per-device management-plane access source (CIDR) and the interfaces it applies to.
     Realized as always-on anti-lockout firewall rules so the pipeline never locks itself out."""
 
-    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="management_acls")
-    source_network = models.CharField(
+    device: models.ForeignKey[Any] = models.ForeignKey(
+        "dcim.Device", on_delete=models.CASCADE, related_name="management_acls"
+    )
+    source_network: models.CharField[str] = models.CharField(
         max_length=64, help_text="Source CIDR (e.g. 192.168.7.0/24) allowed management access."
     )
-    interfaces = models.JSONField(
+    interfaces: models.JSONField[Any] = models.JSONField(
         default=list,
         blank=True,
         help_text='Interfaces the ACL applies to (e.g. ["wan", "lan"]). Empty = default wan+lan.',
     )
-    description = models.CharField(max_length=200, blank=True)
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["device", "source_network"]
@@ -344,18 +410,20 @@ class MSSClamp(NetBoxModel):
     device_id: int
     interface_id: int
 
-    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="pf_mss_clamps")
-    interface = models.OneToOneField(
+    device: models.ForeignKey[Any] = models.ForeignKey(
+        "dcim.Device", on_delete=models.CASCADE, related_name="pf_mss_clamps"
+    )
+    interface: models.OneToOneField[Any] = models.OneToOneField(
         "dcim.Interface",
         on_delete=models.CASCADE,
         related_name="pf_mss_clamp",
         help_text="Interface of `device` the clamp applies to (one clamp per interface).",
     )
-    mss = models.PositiveSmallIntegerField(
+    mss: models.PositiveSmallIntegerField[int] = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(MSS_MIN), MaxValueValidator(MSS_MAX)],
         help_text="OPNsense interface MSS value; the box clamps TCP MSS to this minus the TCP/IP header size.",
     )
-    description = models.CharField(max_length=200, blank=True)
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering = ("device", "interface")
@@ -380,9 +448,13 @@ class ResolverZone(NetBoxModel):
     device_id: int
     zone_id: int
 
-    device = models.ForeignKey("dcim.Device", on_delete=models.CASCADE, related_name="resolver_zones")
-    zone = models.ForeignKey("netbox_dns.Zone", on_delete=models.CASCADE, related_name="pf_resolver_zones")
-    description = models.CharField(max_length=200, blank=True)
+    device: models.ForeignKey[Any] = models.ForeignKey(
+        "dcim.Device", on_delete=models.CASCADE, related_name="resolver_zones"
+    )
+    zone: models.ForeignKey[Any] = models.ForeignKey(
+        "netbox_dns.Zone", on_delete=models.CASCADE, related_name="pf_resolver_zones"
+    )
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering = ("device", "zone")
@@ -402,14 +474,16 @@ class NATSettings(NetBoxModel):
     """A firewall's device-wide NAT settings. `outbound_mode` is OPNsense's outbound (source) NAT mode; blank leaves
     the box's live mode unmanaged. Typed home of the retired `pf_outbound_nat_mode` device custom field."""
 
-    device = models.OneToOneField("dcim.Device", on_delete=models.CASCADE, related_name="pf_nat_settings")
-    outbound_mode = models.CharField(
+    device: models.OneToOneField[Any] = models.OneToOneField(
+        "dcim.Device", on_delete=models.CASCADE, related_name="pf_nat_settings"
+    )
+    outbound_mode: models.CharField[str] = models.CharField(
         max_length=16,
         choices=OutboundNATModeChoices,
         blank=True,
         help_text="Outbound NAT mode. Blank = leave the box's mode untouched.",
     )
-    description = models.CharField(max_length=200, blank=True)
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering = ("device",)

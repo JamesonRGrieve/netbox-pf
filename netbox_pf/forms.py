@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+
+from __future__ import annotations
+
 from dcim.models import Device, Interface
 from django import forms
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
@@ -40,9 +43,9 @@ class AliasForm(NetBoxModelForm):
 
 
 class FirewallRuleForm(NetBoxModelForm):
-    device = DynamicModelChoiceField(queryset=Device.objects.all())
-    source_alias = DynamicModelChoiceField(queryset=Alias.objects.all(), required=False)
-    destination_alias = DynamicModelChoiceField(queryset=Alias.objects.all(), required=False)
+    device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
+    source_alias: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Alias.objects.all(), required=False)
+    destination_alias: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Alias.objects.all(), required=False)
 
     fieldsets = (
         FieldSet("device", "sequence", "action", "disabled", "quick", name="Rule"),
@@ -116,7 +119,7 @@ class FirewallRuleForm(NetBoxModelForm):
 
 
 class NATRuleForm(NetBoxModelForm):
-    device = DynamicModelChoiceField(queryset=Device.objects.all())
+    device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
 
     fieldsets = (
         FieldSet("device", "nat_type", "sequence", "disabled", "interface", name="Rule"),
@@ -170,30 +173,34 @@ class NATRuleForm(NetBoxModelForm):
 
 class AliasFilterForm(NetBoxModelFilterSetForm):
     model = Alias
-    type = forms.MultipleChoiceField(choices=AliasTypeChoices, required=False)
-    tag = TagFilterField(Alias)
+    type: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=AliasTypeChoices, required=False)
+    tag: TagFilterField = TagFilterField(Alias)
 
 
 class NATRuleFilterForm(NetBoxModelFilterSetForm):
     model = NATRule
-    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
-    nat_type = forms.MultipleChoiceField(choices=NATTypeChoices, required=False)
-    disabled = forms.NullBooleanField(required=False)
-    tag = TagFilterField(NATRule)
+    device_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    nat_type: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=NATTypeChoices, required=False)
+    disabled: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(NATRule)
 
 
 class FirewallRuleFilterForm(NetBoxModelFilterSetForm):
     model = FirewallRule
-    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
-    action = forms.MultipleChoiceField(choices=FirewallActionChoices, required=False)
-    direction = forms.MultipleChoiceField(choices=DirectionChoices, required=False)
-    ipprotocol = forms.MultipleChoiceField(choices=IPProtocolChoices, required=False)
-    disabled = forms.NullBooleanField(required=False)
-    tag = TagFilterField(FirewallRule)
+    device_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    action: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=FirewallActionChoices, required=False)
+    direction: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=DirectionChoices, required=False)
+    ipprotocol: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=IPProtocolChoices, required=False)
+    disabled: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(FirewallRule)
 
 
 class FirewallCategoryForm(NetBoxModelForm):
-    device = DynamicModelChoiceField(queryset=Device.objects.all())
+    device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
 
     fieldsets = (
         FieldSet("device", "name", "color", "auto", name="Category"),
@@ -206,7 +213,7 @@ class FirewallCategoryForm(NetBoxModelForm):
 
 
 class GatewayForm(NetBoxModelForm):
-    device = DynamicModelChoiceField(queryset=Device.objects.all())
+    device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
 
     fieldsets = (
         FieldSet(
@@ -237,7 +244,7 @@ class GatewayForm(NetBoxModelForm):
 
 
 class GatewayGroupForm(NetBoxModelForm):
-    device = DynamicModelChoiceField(queryset=Device.objects.all())
+    device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
 
     class Meta:
         model = GatewayGroup
@@ -245,8 +252,8 @@ class GatewayGroupForm(NetBoxModelForm):
 
 
 class GatewayGroupMemberForm(NetBoxModelForm):
-    group = DynamicModelChoiceField(queryset=GatewayGroup.objects.all())
-    gateway = DynamicModelChoiceField(queryset=Gateway.objects.all())
+    group: DynamicModelChoiceField = DynamicModelChoiceField(queryset=GatewayGroup.objects.all())
+    gateway: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Gateway.objects.all())
 
     class Meta:
         model = GatewayGroupMember
@@ -255,36 +262,48 @@ class GatewayGroupMemberForm(NetBoxModelForm):
 
 class FirewallCategoryFilterForm(NetBoxModelFilterSetForm):
     model = FirewallCategory
-    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
-    auto = forms.NullBooleanField(required=False)
-    tag = TagFilterField(FirewallCategory)
+    device_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    auto: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(FirewallCategory)
 
 
 class GatewayFilterForm(NetBoxModelFilterSetForm):
     model = Gateway
-    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
-    ipprotocol = forms.MultipleChoiceField(choices=IPProtocolChoices, required=False)
-    disabled = forms.NullBooleanField(required=False)
-    tag = TagFilterField(Gateway)
+    device_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    ipprotocol: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=IPProtocolChoices, required=False)
+    disabled: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(Gateway)
 
 
 class GatewayGroupFilterForm(NetBoxModelFilterSetForm):
     model = GatewayGroup
-    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
-    trigger = forms.MultipleChoiceField(choices=GatewayTriggerChoices, required=False)
-    tag = TagFilterField(GatewayGroup)
+    device_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    trigger: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=GatewayTriggerChoices, required=False)
+    tag: TagFilterField = TagFilterField(GatewayGroup)
 
 
 class GatewayGroupMemberFilterForm(NetBoxModelFilterSetForm):
     model = GatewayGroupMember
-    group_id = DynamicModelMultipleChoiceField(queryset=GatewayGroup.objects.all(), required=False, label="Group")
-    gateway_id = DynamicModelMultipleChoiceField(queryset=Gateway.objects.all(), required=False, label="Gateway")
-    tag = TagFilterField(GatewayGroupMember)
+    group_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=GatewayGroup.objects.all(), required=False, label="Group"
+    )
+    gateway_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Gateway.objects.all(), required=False, label="Gateway"
+    )
+    tag: TagFilterField = TagFilterField(GatewayGroupMember)
 
 
 class MSSClampForm(NetBoxModelForm):
-    device = DynamicModelChoiceField(queryset=Device.objects.all())
-    interface = DynamicModelChoiceField(queryset=Interface.objects.all(), query_params={"device_id": "$device"})
+    device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
+    interface: DynamicModelChoiceField = DynamicModelChoiceField(
+        queryset=Interface.objects.all(), query_params={"device_id": "$device"}
+    )
 
     fieldsets = (
         FieldSet("device", "interface", "mss", "description", name="MSS clamp"),
@@ -298,17 +317,19 @@ class MSSClampForm(NetBoxModelForm):
 
 class MSSClampFilterForm(NetBoxModelFilterSetForm):
     model = MSSClamp
-    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
-    interface_id = DynamicModelMultipleChoiceField(
+    device_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    interface_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=Interface.objects.all(), required=False, query_params={"device_id": "$device_id"}, label="Interface"
     )
-    mss = forms.IntegerField(required=False, label="MSS")
-    tag = TagFilterField(MSSClamp)
+    mss: forms.IntegerField = forms.IntegerField(required=False, label="MSS")
+    tag: TagFilterField = TagFilterField(MSSClamp)
 
 
 class ResolverZoneForm(NetBoxModelForm):
-    device = DynamicModelChoiceField(queryset=Device.objects.all())
-    zone = DynamicModelChoiceField(queryset=Zone.objects.all())
+    device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
+    zone: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Zone.objects.all())
 
     fieldsets = (
         FieldSet("device", "zone", "description", name="Resolver zone"),
@@ -322,13 +343,17 @@ class ResolverZoneForm(NetBoxModelForm):
 
 class ResolverZoneFilterForm(NetBoxModelFilterSetForm):
     model = ResolverZone
-    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
-    zone_id = DynamicModelMultipleChoiceField(queryset=Zone.objects.all(), required=False, label="Zone")
-    tag = TagFilterField(ResolverZone)
+    device_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    zone_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Zone.objects.all(), required=False, label="Zone"
+    )
+    tag: TagFilterField = TagFilterField(ResolverZone)
 
 
 class NATSettingsForm(NetBoxModelForm):
-    device = DynamicModelChoiceField(queryset=Device.objects.all())
+    device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
 
     fieldsets = (
         FieldSet("device", "outbound_mode", "description", name="NAT settings"),
@@ -342,6 +367,8 @@ class NATSettingsForm(NetBoxModelForm):
 
 class NATSettingsFilterForm(NetBoxModelFilterSetForm):
     model = NATSettings
-    device_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Device")
-    outbound_mode = forms.MultipleChoiceField(choices=OutboundNATModeChoices, required=False)
-    tag = TagFilterField(NATSettings)
+    device_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Device.objects.all(), required=False, label="Device"
+    )
+    outbound_mode: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=OutboundNATModeChoices, required=False)
+    tag: TagFilterField = TagFilterField(NATSettings)

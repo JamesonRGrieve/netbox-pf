@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+
+from __future__ import annotations
+
 from netbox.plugins import PluginMenu, PluginMenuButton, PluginMenuItem
 
 _rules = PluginMenuItem(
@@ -54,7 +57,7 @@ _gw_members = PluginMenuItem(
     buttons=[PluginMenuButton("plugins:netbox_pf:gatewaygroupmember_add", "Add", "mdi mdi-plus-thick")],
 )
 
-menu = PluginMenu(
+menu: PluginMenu = PluginMenu(
     label="Firewall (pf)",
     groups=(
         ("pf", (_rules, _nat, _nat_settings, _aliases, _categories, _mss_clamps)),

@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+
+from __future__ import annotations
+
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 
@@ -18,7 +21,7 @@ from .models import (
 
 class AliasTable(NetBoxTable):
     name = tables.Column(linkify=True)
-    tags = columns.TagColumn(url_name="plugins:netbox_pf:alias_list")
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:alias_list")
 
     class Meta(NetBoxTable.Meta):
         model = Alias
@@ -39,12 +42,12 @@ class AliasTable(NetBoxTable):
 
 
 class FirewallRuleTable(NetBoxTable):
-    device = tables.Column(linkify=True)
+    device: tables.Column = tables.Column(linkify=True)
     sequence = tables.Column(linkify=True)
-    action = columns.ChoiceFieldColumn()
-    source_alias = tables.Column(linkify=True)
-    destination_alias = tables.Column(linkify=True)
-    tags = columns.TagColumn(url_name="plugins:netbox_pf:firewallrule_list")
+    action: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    source_alias: tables.Column = tables.Column(linkify=True)
+    destination_alias: tables.Column = tables.Column(linkify=True)
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:firewallrule_list")
 
     class Meta(NetBoxTable.Meta):
         model = FirewallRule
@@ -101,9 +104,9 @@ class FirewallRuleTable(NetBoxTable):
 
 
 class NATRuleTable(NetBoxTable):
-    device = tables.Column(linkify=True)
-    nat_type = columns.ChoiceFieldColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_pf:natrule_list")
+    device: tables.Column = tables.Column(linkify=True)
+    nat_type: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:natrule_list")
 
     class Meta(NetBoxTable.Meta):
         model = NATRule
@@ -155,9 +158,9 @@ class NATRuleTable(NetBoxTable):
 
 
 class FirewallCategoryTable(NetBoxTable):
-    device = tables.Column(linkify=True)
+    device: tables.Column = tables.Column(linkify=True)
     name = tables.Column(linkify=True)
-    tags = columns.TagColumn(url_name="plugins:netbox_pf:firewallcategory_list")
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:firewallcategory_list")
 
     class Meta(NetBoxTable.Meta):
         model = FirewallCategory
@@ -177,9 +180,9 @@ class FirewallCategoryTable(NetBoxTable):
 
 
 class GatewayTable(NetBoxTable):
-    device = tables.Column(linkify=True)
+    device: tables.Column = tables.Column(linkify=True)
     name = tables.Column(linkify=True)
-    tags = columns.TagColumn(url_name="plugins:netbox_pf:gateway_list")
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:gateway_list")
 
     class Meta(NetBoxTable.Meta):
         model = Gateway
@@ -207,9 +210,9 @@ class GatewayTable(NetBoxTable):
 
 
 class GatewayGroupTable(NetBoxTable):
-    device = tables.Column(linkify=True)
+    device: tables.Column = tables.Column(linkify=True)
     name = tables.Column(linkify=True)
-    tags = columns.TagColumn(url_name="plugins:netbox_pf:gatewaygroup_list")
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:gatewaygroup_list")
 
     class Meta(NetBoxTable.Meta):
         model = GatewayGroup
@@ -218,9 +221,9 @@ class GatewayGroupTable(NetBoxTable):
 
 
 class GatewayGroupMemberTable(NetBoxTable):
-    group = tables.Column(linkify=True)
-    gateway = tables.Column(linkify=True)
-    tags = columns.TagColumn(url_name="plugins:netbox_pf:gatewaygroupmember_list")
+    group: tables.Column = tables.Column(linkify=True)
+    gateway: tables.Column = tables.Column(linkify=True)
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:gatewaygroupmember_list")
 
     class Meta(NetBoxTable.Meta):
         model = GatewayGroupMember
@@ -229,10 +232,10 @@ class GatewayGroupMemberTable(NetBoxTable):
 
 
 class MSSClampTable(NetBoxTable):
-    device = tables.Column(linkify=True)
-    interface = tables.Column(linkify=True)
-    mss = tables.Column(linkify=True, verbose_name="MSS")
-    tags = columns.TagColumn(url_name="plugins:netbox_pf:mssclamp_list")
+    device: tables.Column = tables.Column(linkify=True)
+    interface: tables.Column = tables.Column(linkify=True)
+    mss: tables.Column = tables.Column(linkify=True, verbose_name="MSS")
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:mssclamp_list")
 
     class Meta(NetBoxTable.Meta):
         model = MSSClamp
@@ -241,9 +244,9 @@ class MSSClampTable(NetBoxTable):
 
 
 class ResolverZoneTable(NetBoxTable):
-    device = tables.Column(linkify=True)
-    zone = tables.Column(linkify=True)
-    tags = columns.TagColumn(url_name="plugins:netbox_pf:resolverzone_list")
+    device: tables.Column = tables.Column(linkify=True)
+    zone: tables.Column = tables.Column(linkify=True)
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:resolverzone_list")
 
     class Meta(NetBoxTable.Meta):
         model = ResolverZone
@@ -252,9 +255,9 @@ class ResolverZoneTable(NetBoxTable):
 
 
 class NATSettingsTable(NetBoxTable):
-    device = tables.Column(linkify=True)
-    outbound_mode = columns.ChoiceFieldColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_pf:natsettings_list")
+    device: tables.Column = tables.Column(linkify=True)
+    outbound_mode: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:natsettings_list")
 
     class Meta(NetBoxTable.Meta):
         model = NATSettings
