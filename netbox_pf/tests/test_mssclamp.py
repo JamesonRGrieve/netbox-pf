@@ -4,12 +4,12 @@ one clamp per interface, the MSS bounds, cascades, and the generic object views.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
     from django.db.models import Model
 
-from typing import Any, cast
+from typing import cast
 
 from dcim.choices import InterfaceTypeChoices
 from dcim.models import Device, Interface
@@ -96,6 +96,7 @@ class MSSClampViewTest(
     ViewTestCases.ListObjectsViewTestCase,
     ViewTestCases.BulkDeleteObjectsViewTestCase,
 ):
+    form_data: ClassVar[dict[str, Any]]
     model: type[Model] = MSSClamp
 
     def _get_base_url(self):

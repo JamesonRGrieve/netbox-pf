@@ -99,7 +99,9 @@ class FirewallRule(NetBoxModel):
         max_length=16, choices=EndpointTypeChoices, default=EndpointTypeChoices.ANY
     )
     source: models.CharField[str] = models.CharField(max_length=255, blank=True, help_text="CIDR/host/interface value.")
-    source_alias = models.ForeignKey(Alias, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    source_alias: models.ForeignKey[Alias | None] = models.ForeignKey(
+        Alias, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
     source_invert: models.BooleanField[bool] = models.BooleanField(default=False)
     source_port: models.CharField[str] = models.CharField(max_length=128, blank=True)
 
@@ -108,7 +110,9 @@ class FirewallRule(NetBoxModel):
         max_length=16, choices=EndpointTypeChoices, default=EndpointTypeChoices.ANY
     )
     destination: models.CharField[str] = models.CharField(max_length=255, blank=True)
-    destination_alias = models.ForeignKey(Alias, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    destination_alias: models.ForeignKey[Alias | None] = models.ForeignKey(
+        Alias, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
     destination_invert: models.BooleanField[bool] = models.BooleanField(default=False)
     destination_port: models.CharField[str] = models.CharField(max_length=128, blank=True)
 
@@ -244,13 +248,13 @@ class Gateway(NetBoxModel):
     interface: models.CharField[str] = models.CharField(
         max_length=64, help_text="pf interface the gateway is reached on."
     )
-    address = models.GenericIPAddressField(
+    address: models.GenericIPAddressField[str | None] = models.GenericIPAddressField(
         null=True, blank=True, help_text="Gateway IP (blank = dynamic / interface-assigned)."
     )
     ipprotocol: models.CharField[str] = models.CharField(
         max_length=8, choices=IPProtocolChoices, default=IPProtocolChoices.INET
     )
-    monitor_ip = models.GenericIPAddressField(
+    monitor_ip: models.GenericIPAddressField[str | None] = models.GenericIPAddressField(
         null=True, blank=True, help_text="Address to probe for health (blank = the gateway IP)."
     )
     monitor_disable: models.BooleanField[bool] = models.BooleanField(

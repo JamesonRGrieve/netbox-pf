@@ -3,12 +3,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
     from django.db.models import Model
-
-from typing import ClassVar
 
 from dcim.models import Device
 from django.core.exceptions import ValidationError
@@ -55,6 +53,7 @@ class _PluginAPI:
 
 
 class NATSettingsAPITest(_PluginAPI, APIViewTestCases.APIViewTestCase):
+    create_data: ClassVar[list[dict[str, Any]]]
     model: type[Model] = NATSettings
     graphql_base_name = "netbox_pf_nat_settings"
     brief_fields: ClassVar[list[str]] = ["device", "display", "id", "outbound_mode", "url"]
@@ -88,6 +87,7 @@ class NATSettingsViewTest(
     ViewTestCases.ListObjectsViewTestCase,
     ViewTestCases.BulkDeleteObjectsViewTestCase,
 ):
+    form_data: ClassVar[dict[str, Any]]
     model: type[Model] = NATSettings
 
     def _get_base_url(self):

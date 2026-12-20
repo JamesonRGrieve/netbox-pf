@@ -4,7 +4,7 @@ one assignment per (device, zone), cascades from both FKs, and the generic objec
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
     from django.db.models import Model
@@ -75,6 +75,7 @@ class ResolverZoneViewTest(
     ViewTestCases.ListObjectsViewTestCase,
     ViewTestCases.BulkDeleteObjectsViewTestCase,
 ):
+    form_data: ClassVar[dict[str, Any]]
     model: type[Model] = ResolverZone
 
     def _get_base_url(self):
