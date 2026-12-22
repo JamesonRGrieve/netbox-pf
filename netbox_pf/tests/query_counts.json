@@ -1,0 +1,12 @@
+{
+  "alias:api_list_objects": 12,
+  "firewallrule:api_list_objects": 13,
+  "managementacl:list_objects_with_permission": 17,
+  "mssclamp:api_list_objects": 15,
+  "mssclamp:list_objects_with_permission": 18,
+  "natrule:api_list_objects": 13,
+  "natsettings:api_list_objects": 13,
+  "natsettings:list_objects_with_permission": 17,
+  "resolverzone:api_list_objects": 15,
+  "resolverzone:list_objects_with_permission": 21
+}
