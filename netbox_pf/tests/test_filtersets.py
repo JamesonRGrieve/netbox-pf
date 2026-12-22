@@ -16,7 +16,12 @@ from dcim.models import Device, Interface
 from django.test import TestCase
 from django.utils.timezone import localdate
 from users.models import Owner
-from utilities.testing import ChangeLoggedFilterSetTests, create_test_device
+from utilities.testing import create_test_device
+
+try:  # NetBox 4.7 renamed the filterset test mixins with a TestMixin suffix.
+    from utilities.testing import ChangeLoggedFilterSetTestMixin
+except ImportError:  # NetBox 4.6
+    from utilities.testing import ChangeLoggedFilterSetTests as ChangeLoggedFilterSetTestMixin
 
 from netbox_pf.choices import (
     AliasTypeChoices,
@@ -217,7 +222,7 @@ class MSSClampFilterSetTest(TestCase):
         self.assertEqual(MSSClampFilterSet({"q": "wan"}, self.queryset).qs.count(), 1)
 
 
-class ResolverZoneFilterSetTest(TestCase, ChangeLoggedFilterSetTests):
+class ResolverZoneFilterSetTest(TestCase, ChangeLoggedFilterSetTestMixin):
     mgmt: Zone
     lan: Zone
     house: Device

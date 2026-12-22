@@ -23,7 +23,11 @@ class Migration(migrations.Migration):
             model_name="firewallrule",
             name="owner",
             field=models.ForeignKey(
-                blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to="users.owner"
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.PROTECT,
+                related_name="+",
+                to="users.owner",
             ),
         ),
         migrations.AddField(

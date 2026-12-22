@@ -12,10 +12,10 @@ from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from netbox.models import NetBoxModel
-from netbox.models.mixins import OwnerMixin
 
 if TYPE_CHECKING:
     from django.db.models.manager import RelatedManager
+    from users.models import Owner
 
 from .choices import (
     AliasTypeChoices,
@@ -62,7 +62,7 @@ class Alias(NetBoxModel):
         return reverse("plugins:netbox_pf:alias", args=[self.pk])
 
 
-class FirewallRule(OwnerMixin, NetBoxModel):
+class FirewallRule(NetBoxModel):
     """A single pf rule on a device — the full ``<filter><rule>`` shape, lossless.
 
     Platform-agnostic across **OPNsense and pfSense** (both FreeBSD pf): the common
@@ -135,6 +135,12 @@ class FirewallRule(OwnerMixin, NetBoxModel):
     )
     os: models.CharField[str] = models.CharField(max_length=64, blank=True, help_text="OS fingerprint match.")
     description: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    # NetBox's own owner (users.Owner), declared here as NetBox 4.7's OwnerMixin declares it, with no reverse
+    # accessor. 4.6's mixin adds one, so taking the mixin would give 4.6 and 4.7 different migration states.
+    owner: models.ForeignKey[Owner | None] = models.ForeignKey(
+        "users.Owner", on_delete=models.PROTECT, related_name="+", blank=True, null=True
+    )
+    owner_id: int | None
     review_due: models.DateField[date | None] = models.DateField(
         null=True,
         blank=True,
