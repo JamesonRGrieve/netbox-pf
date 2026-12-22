@@ -16,6 +16,8 @@
         <tr><th scope="row">IP protocol</th><td>{{ object.get_ipprotocol_display }}</td></tr>
         <tr><th scope="row">Protocol</th><td>{{ object.protocol|placeholder }}</td></tr>
         <tr><th scope="row">Description</th><td>{{ object.description|placeholder }}</td></tr>
+        <tr><th scope="row">Owner</th><td>{{ object.owner|linkify|placeholder }}</td></tr>
+        <tr><th scope="row">Review due</th><td>{{ object.review_due|isodate|placeholder }}</td></tr>
       </table>
     </div>
     <div class="card">

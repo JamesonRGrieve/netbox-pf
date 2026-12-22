@@ -9,9 +9,13 @@ if TYPE_CHECKING:
     from netbox_dns.models import Zone
     from utilities.querysets import RestrictedQuerySet
 
+from datetime import timedelta
+
 from dcim.choices import InterfaceTypeChoices
 from dcim.models import Device, Interface
 from django.test import TestCase
+from django.utils.timezone import localdate
+from users.models import Owner
 from utilities.testing import ChangeLoggedFilterSetTests, create_test_device
 
 from netbox_pf.choices import (
@@ -124,6 +128,21 @@ class FirewallRuleFilterSetTest(TestCase):
     def test_search(self) -> None:
         self.assertEqual(FirewallRuleFilterSet({"q": "default block"}, self.queryset).qs.count(), 1)
         self.assertEqual(FirewallRuleFilterSet({"q": "lan"}, self.queryset).qs.count(), 1)
+
+    def test_owner_and_review(self) -> None:
+        netops = Owner.objects.create(name="Network operations")
+        today = localdate()
+        FirewallRule.objects.filter(device=self.device, sequence=0).update(
+            owner=netops, review_due=today - timedelta(days=1)
+        )
+        FirewallRule.objects.filter(device=self.device, sequence=1).update(review_due=today + timedelta(days=30))
+        overdue = FirewallRule.objects.get(device=self.device, sequence=0)
+        self.assertEqual(list(FirewallRuleFilterSet({"owner_id": [netops.pk]}, self.queryset).qs), [overdue])
+        self.assertEqual(list(FirewallRuleFilterSet({"owner": ["Network operations"]}, self.queryset).qs), [overdue])
+        self.assertEqual(list(FirewallRuleFilterSet({"review_overdue": True}, self.queryset).qs), [overdue])
+        # a rule with no review date, or one still ahead, is not overdue
+        self.assertEqual(FirewallRuleFilterSet({"review_overdue": False}, self.queryset).qs.count(), 3)
+        self.assertEqual(FirewallRuleFilterSet({"review_due__lte": [today.isoformat()]}, self.queryset).qs.count(), 1)
 
 
 class NATRuleFilterSetTest(TestCase):

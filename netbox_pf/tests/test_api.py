@@ -7,6 +7,7 @@ that ship no GraphQL type; MSSClamp and ResolverZone ship one and run the full A
 
 from __future__ import annotations
 
+from datetime import date
 from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
@@ -14,6 +15,7 @@ if TYPE_CHECKING:
 
 from dcim.choices import InterfaceTypeChoices
 from dcim.models import Interface
+from users.models import Owner
 from utilities.testing import APIViewTestCases, create_test_device
 
 from netbox_pf.models import Alias, FirewallRule, MSSClamp, NATRule, ResolverZone
@@ -97,6 +99,8 @@ class FirewallRuleAPITest(
                 "gateway": "WAN_GW",
                 "quick": True,
                 "log": True,
+                "owner": Owner.objects.create(name="Firewall owners").pk,
+                "review_due": date(2027, 6, 30),
             },
         ]
 

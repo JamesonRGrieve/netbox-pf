@@ -6,6 +6,7 @@ from dcim.api.serializers import DeviceSerializer, InterfaceSerializer
 from netbox.api.serializers import NetBoxModelSerializer
 from netbox_dns.api.serializers import ZoneSerializer
 from rest_framework import serializers
+from users.api.serializers_.mixins import OwnerMixin
 
 from ..models import (
     Alias,
@@ -47,7 +48,7 @@ class AliasSerializer(NetBoxModelSerializer):
         brief_fields: tuple[str, ...] = ("id", "url", "display", "name", "type")
 
 
-class FirewallRuleSerializer(NetBoxModelSerializer):
+class FirewallRuleSerializer(OwnerMixin, NetBoxModelSerializer):
     url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_pf-api:firewallrule-detail"
     )
@@ -96,6 +97,8 @@ class FirewallRuleSerializer(NetBoxModelSerializer):
             "uuid",
             "associated_rule_id",
             "advanced",
+            "owner",
+            "review_due",
             "tags",
             "custom_fields",
             "created",

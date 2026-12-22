@@ -79,7 +79,9 @@ module's `firewall_rules` contract reads it back to reconcile the live boxes.
   **source** & **destination** (`*_type` + value + optional `*_alias` FK + `*_invert` +
   `*_port`); `gateway` (policy-route), `quick`, `log`, `statetype`, `sched`, `tcpflags`,
   `icmptype`, `reply_to`, `tag`, `disabled`, `description`. Every pf field is a real
-  column → an OPNsense `<filter><rule>` round-trips with **zero loss**.
+  column → an OPNsense `<filter><rule>` round-trips with **zero loss**. Ownership is not a pf
+  field: `owner` (NetBox's `OwnerMixin` → `users.Owner`, PROTECT) and `review_due` (date; filter
+  `review_overdue`), batch 3 on card 593.
 - **`MSSClamp`**: `device` FK + `interface` (OneToOne → `dcim.Interface`, so one clamp per
   interface; `clean()` rejects an interface of another device) + `mss` (`MSS_MIN`–`MSS_MAX`,
   576–9000) + `description`. It is OPNsense's interface `<mss>` (a pf scrub max-mss rule).

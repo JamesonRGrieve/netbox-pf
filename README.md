@@ -32,7 +32,8 @@ opnsense module's `firewall_rules` contract reads it back 1:1.
   field: interface(s)/floating/direction/ipprotocol/protocol; polymorphic **source** and
   **destination** (`*_type` + value + optional `*_alias` FK + `*_invert` + `*_port`);
   `gateway`, `quick`, `log`, `statetype`, `sched`, `tcpflags`, `icmptype`, `reply_to`,
-  `tag`, `disabled`, `description`.
+  `tag`, `disabled`, `description`. Plus NetBox's own `owner` (who answers for the rule) and
+  `review_due` (when they next confirm it's still needed; filter `review_overdue`).
 - **MSSClamp** — `device` + `interface` (one clamp per `dcim.Interface`, which must belong to
   `device`) + `mss` (576–9000): OPNsense's interface `<mss>`, realized as a pf scrub
   max-mss rule. REST `mss-clamps/`, GraphQL `netbox_pf_mss_clamp(_list)`.

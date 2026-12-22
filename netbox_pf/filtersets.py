@@ -6,8 +6,10 @@ from typing import TYPE_CHECKING, Any
 import django_filters
 from dcim.models import Device, Interface
 from django.db.models import Q
+from django.utils.timezone import localdate
 from netbox.filtersets import NetBoxModelFilterSet
 from netbox_dns.models import Zone
+from users.filterset_mixins import OwnerFilterMixin
 
 if TYPE_CHECKING:
     from django.db.models import QuerySet
@@ -46,7 +48,7 @@ class AliasFilterSet(NetBoxModelFilterSet):
         return queryset.filter(Q(name__icontains=value) | Q(content__icontains=value) | Q(description__icontains=value))
 
 
-class FirewallRuleFilterSet(NetBoxModelFilterSet):
+class FirewallRuleFilterSet(OwnerFilterMixin, NetBoxModelFilterSet):
     # Explicit FK filters: django-filter does NOT derive `<fk>_id` from a bare FK in
     # Meta.fields, so `?device_id=` was silently ignored (returned all rules). NetBox
     # convention is `<fk>_id` (by PK) + `<fk>` (by natural key).
@@ -76,6 +78,9 @@ class FirewallRuleFilterSet(NetBoxModelFilterSet):
     destination_type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
         choices=EndpointTypeChoices
     )
+    review_overdue: django_filters.BooleanFilter = django_filters.BooleanFilter(
+        method="filter_review_overdue", label="Review overdue"
+    )
 
     class Meta:
         model = FirewallRule
@@ -101,7 +106,15 @@ class FirewallRuleFilterSet(NetBoxModelFilterSet):
             "os",
             "tracker",
             "uuid",
+            "review_due",
         )
+
+    def filter_review_overdue(self, queryset: QuerySet[Any], name: str, value: bool | None) -> QuerySet[Any]:
+        """Yes: rules whose review date has passed. No: rules with no review date or one still ahead."""
+        if value is None:
+            return queryset
+        overdue = Q(review_due__lt=localdate())
+        return queryset.filter(overdue) if value else queryset.exclude(overdue)
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(

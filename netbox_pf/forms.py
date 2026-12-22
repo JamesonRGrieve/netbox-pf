@@ -2,19 +2,23 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, ClassVar
 
 from dcim.models import Device, Interface
 from django import forms
 from django.contrib.postgres.forms import SimpleArrayField
+from django.utils.translation import gettext_lazy as _
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
+from netbox.forms.mixins import OwnerFilterMixin, OwnerMixin
 from netbox_dns.models import Zone
+from utilities.forms import BOOLEAN_WITH_BLANK_CHOICES
 from utilities.forms.fields import (
     DynamicModelChoiceField,
     DynamicModelMultipleChoiceField,
     TagFilterField,
 )
 from utilities.forms.rendering import FieldSet
+from utilities.forms.widgets import DatePicker
 
 from .choices import (
     AliasTypeChoices,
@@ -50,7 +54,7 @@ class AliasForm(NetBoxModelForm):
         return self.cleaned_data["advanced"] or {}
 
 
-class FirewallRuleForm(NetBoxModelForm):
+class FirewallRuleForm(OwnerMixin, NetBoxModelForm):
     device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all())
     source_alias: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Alias.objects.all(), required=False)
     destination_alias: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Alias.objects.all(), required=False)
@@ -81,6 +85,7 @@ class FirewallRuleForm(NetBoxModelForm):
             name="Advanced",
         ),
         FieldSet("tracker", "uuid", "associated_rule_id", "advanced", name="Platform identity"),
+        FieldSet("owner_group", "owner", "review_due", name=_("Ownership")),
         FieldSet("description", "tags", name="Misc"),
     )
 
@@ -121,9 +126,12 @@ class FirewallRuleForm(NetBoxModelForm):
             "uuid",
             "associated_rule_id",
             "advanced",
+            "owner",
+            "review_due",
             "description",
             "tags",
         )
+        widgets: ClassVar[dict[str, Any]] = {"review_due": DatePicker()}
 
     def clean_advanced(self) -> dict[str, Any]:
         """A cleared JSON box submits null, which the column rejects: store an empty object."""
@@ -203,8 +211,18 @@ class NATRuleFilterForm(NetBoxModelFilterSetForm):
     tag: TagFilterField = TagFilterField(NATRule)
 
 
-class FirewallRuleFilterForm(NetBoxModelFilterSetForm):
+class FirewallRuleFilterForm(OwnerFilterMixin, NetBoxModelFilterSetForm):
     model = FirewallRule
+    fieldsets: tuple[FieldSet, ...] = (
+        FieldSet("q", "filter_id", "tag"),
+        FieldSet("device_id", "action", "direction", "ipprotocol", "disabled", name=_("Rule")),
+        FieldSet("owner_group_id", "owner_id", "review_overdue", name=_("Ownership")),
+    )
+    review_overdue: forms.NullBooleanField = forms.NullBooleanField(
+        required=False,
+        label=_("Review overdue"),
+        widget=forms.Select(choices=BOOLEAN_WITH_BLANK_CHOICES),
+    )
     device_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=Device.objects.all(), required=False, label="Device"
     )

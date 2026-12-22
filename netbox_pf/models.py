@@ -3,13 +3,16 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from netbox.models import NetBoxModel
+from netbox.models.mixins import OwnerMixin
 
 if TYPE_CHECKING:
     from django.db.models.manager import RelatedManager
@@ -59,7 +62,7 @@ class Alias(NetBoxModel):
         return reverse("plugins:netbox_pf:alias", args=[self.pk])
 
 
-class FirewallRule(NetBoxModel):
+class FirewallRule(OwnerMixin, NetBoxModel):
     """A single pf rule on a device — the full ``<filter><rule>`` shape, lossless.
 
     Platform-agnostic across **OPNsense and pfSense** (both FreeBSD pf): the common
@@ -132,6 +135,12 @@ class FirewallRule(NetBoxModel):
     )
     os: models.CharField[str] = models.CharField(max_length=64, blank=True, help_text="OS fingerprint match.")
     description: models.CharField[str] = models.CharField(max_length=255, blank=True)
+    review_due: models.DateField[date | None] = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name=_("review due"),
+        help_text=_("When the rule's owner next confirms it is still needed."),
+    )
 
     # Platform-specific rule identity (kept verbatim for round-trip)
     tracker: models.CharField[str] = models.CharField(max_length=64, blank=True, help_text="pfSense rule tracker ID.")

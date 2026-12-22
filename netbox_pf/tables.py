@@ -52,6 +52,8 @@ class FirewallRuleTable(NetBoxTable):
     action: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
     source_alias: tables.Column = tables.Column(linkify=True)
     destination_alias: tables.Column = tables.Column(linkify=True)
+    owner: tables.Column = tables.Column(linkify=True)
+    review_due: columns.DateColumn = columns.DateColumn()
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pf:firewallrule_list")
 
     class Meta(NetBoxTable.Meta):
@@ -90,6 +92,8 @@ class FirewallRuleTable(NetBoxTable):
             "tracker",
             "uuid",
             "associated_rule_id",
+            "owner",
+            "review_due",
             "description",
             "tags",
             "created",
