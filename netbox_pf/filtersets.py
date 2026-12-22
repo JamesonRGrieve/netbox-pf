@@ -109,10 +109,11 @@ class FirewallRuleFilterSet(OwnerFilterMixin, NetBoxModelFilterSet):
             "review_due",
         )
 
-    def filter_review_overdue(self, queryset: QuerySet[Any], name: str, value: bool | None) -> QuerySet[Any]:
-        """Yes: rules whose review date has passed. No: rules with no review date or one still ahead."""
-        if value is None:
-            return queryset
+    def filter_review_overdue(self, queryset: QuerySet[Any], name: str, value: bool) -> QuerySet[Any]:
+        """Yes: rules whose review date has passed. No: rules with no review date or one still ahead.
+
+        django-filter never calls a method filter with an empty value, so value is always a bool here.
+        """
         overdue = Q(review_due__lt=localdate())
         return queryset.filter(overdue) if value else queryset.exclude(overdue)
 
