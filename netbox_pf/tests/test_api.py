@@ -15,11 +15,19 @@ if TYPE_CHECKING:
 
 from dcim.choices import InterfaceTypeChoices
 from dcim.models import Interface
+from django.conf import settings
 from users.models import Owner
 from utilities.testing import APIViewTestCases, create_test_device
 
 from netbox_pf.models import Alias, FirewallRule, MSSClamp, NATRule, ResolverZone
 from netbox_pf.tests.factories import make_zone
+
+# NetBox 4.7's API tests compare a DateField as the ISO text the API returns; 4.6 compared the date itself.
+_DATES_AS_TEXT = tuple(int(p) for p in str(settings.RELEASE.version).split(".")[:2]) >= (4, 7)
+
+
+def _api_date(value: date) -> date | str:
+    return value.isoformat() if _DATES_AS_TEXT else value
 
 
 class _PluginAPI:
@@ -100,7 +108,7 @@ class FirewallRuleAPITest(
                 "quick": True,
                 "log": True,
                 "owner": Owner.objects.create(name="Firewall owners").pk,
-                "review_due": date(2027, 6, 30),
+                "review_due": _api_date(date(2027, 6, 30)),
             },
         ]
 
