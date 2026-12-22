@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # netbox-pf
 
-A NetBox 4.6 plugin: a **native source of truth for firewall rules and aliases on both
+A NetBox 4.6 and 4.7 plugin: a **native source of truth for firewall rules and aliases on both
 OPNsense and pfSense** (FreeBSD pf).
 
 Both platforms share the pf `<filter><rule>` schema; they diverge only on identifiers
