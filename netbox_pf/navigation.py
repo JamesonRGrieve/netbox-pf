@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from netbox.plugins import PluginMenu, PluginMenuButton, PluginMenuItem
 
+from .menuperms import guarded
+
 _rules = PluginMenuItem(
     link="plugins:netbox_pf:firewallrule_list",
     link_text="Firewall Rules",
@@ -72,3 +74,4 @@ menu: PluginMenu = PluginMenu(
     ),
     icon_class="mdi mdi-firewall",
 )
+menu = guarded(menu)
