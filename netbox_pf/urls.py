@@ -10,6 +10,7 @@ from django.urls import path
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
 from . import models, views
+from .bulk import bulk_for_lists
 
 urlpatterns: list[URLPattern] = [
     # Aliases
@@ -231,3 +232,4 @@ urlpatterns: list[URLPattern] = [
         kwargs={"model": models.ManagementACL},
     ),
 ]
+urlpatterns += bulk_for_lists(urlpatterns)
