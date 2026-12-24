@@ -152,6 +152,7 @@ class NATRuleTable(NetBoxTable):
             "last_updated",
         )
         default_columns: Sequence[str] = (
+            "id",
             "device",
             "nat_type",
             "sequence",
@@ -247,7 +248,7 @@ class GatewayGroupMemberTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model: type[Model] = GatewayGroupMember
         fields: Sequence[str] = ("pk", "id", "group", "gateway", "tier", "tags", "created", "last_updated")
-        default_columns: Sequence[str] = ("group", "gateway", "tier")
+        default_columns: Sequence[str] = ("id", "group", "gateway", "tier")
 
 
 class MSSClampTable(NetBoxTable):
