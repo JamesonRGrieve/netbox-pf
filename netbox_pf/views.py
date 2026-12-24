@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from django.http import HttpRequest, HttpResponse
     from utilities.querysets import RestrictedQuerySet
+from dcim.models import Device
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.shortcuts import render
+from django.utils.translation import gettext_lazy as _
+from django.views.generic import View
 from netbox.views import generic
 
-from . import filtersets, forms, models, tables
+from . import filtersets, forms, models, otguard, tables
 from .detail import GenericDetailView
 
 
@@ -305,3 +312,51 @@ class ManagementACLDeleteView(generic.ObjectDeleteView):
 class ManagementACLBulkDeleteView(generic.BulkDeleteView):
     queryset: RestrictedQuerySet[models.ManagementACL, models.ManagementACL] = models.ManagementACL.objects.all()
     table = tables.ManagementACLTable
+
+
+def _covered(user: Any, action: str, rules: list[models.FirewallRule]) -> bool:
+    """Whether ``user``'s object permissions for ``action`` take in every one of ``rules``."""
+    pks = [rule.pk for rule in rules]
+    return models.FirewallRule.objects.restrict(user, action).filter(pk__in=pks).count() == len(pks)
+
+
+class OTGuardImportView(View):
+    """Loads OT guard's approved list onto one firewall as pass rules (#742, see ``otguard.py``). Needs add and change
+    on firewall rules; a rule the person's object permissions do not take in undoes the whole import."""
+
+    template_name = "netbox_pf/otguard_import.html"
+
+    def _form(self, request: HttpRequest) -> forms.OTGuardImportForm:
+        if not request.user.has_perms(("netbox_pf.add_firewallrule", "netbox_pf.change_firewallrule")):
+            raise PermissionDenied
+        form = forms.OTGuardImportForm(request.POST or None, request.FILES or None)
+        device: Any = form.fields["device"]
+        device.queryset = Device.objects.restrict(request.user, "view")
+        return form
+
+    def get(self, request: HttpRequest) -> HttpResponse:
+        return render(request, self.template_name, {"form": self._form(request)})
+
+    def post(self, request: HttpRequest) -> HttpResponse:
+        form = self._form(request)
+        if not form.is_valid():
+            return render(request, self.template_name, {"form": form})
+        data = form.cleaned_data
+        try:
+            with transaction.atomic():
+                result = otguard.apply(
+                    data["device"], data["interface"], data["direction"], data["first_sequence"], data["export"]
+                )
+                user = request.user
+                if not (_covered(user, "add", result.created) and _covered(user, "change", result.updated)):
+                    raise PermissionDenied
+        except PermissionDenied:
+            form.add_error(None, _("Your permissions do not cover these rules on this firewall; nothing was imported."))
+            return render(request, self.template_name, {"form": form})
+        sections = (
+            (_("Added"), result.created),
+            (_("Description updated"), result.updated),
+            (_("Already there"), result.unchanged),
+            (_("Imported earlier and no longer in the file: remove them if they are not needed"), result.stale),
+        )
+        return render(request, self.template_name, {"device": data["device"], "sections": sections})

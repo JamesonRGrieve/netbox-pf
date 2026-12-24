@@ -92,6 +92,7 @@ class FirewallRuleTable(NetBoxTable):
             "tracker",
             "uuid",
             "associated_rule_id",
+            "origin",
             "owner",
             "review_due",
             "description",

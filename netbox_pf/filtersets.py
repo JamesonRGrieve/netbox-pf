@@ -107,6 +107,7 @@ class FirewallRuleFilterSet(OwnerFilterMixin, NetBoxModelFilterSet):
             "tracker",
             "uuid",
             "review_due",
+            "origin",
         )
 
     def filter_review_overdue(self, queryset: QuerySet[Any], name: str, value: bool) -> QuerySet[Any]:

@@ -97,6 +97,7 @@ class FirewallRuleSerializer(OwnerMixin, NetBoxModelSerializer):
             "uuid",
             "associated_rule_id",
             "advanced",
+            "origin",
             "owner",
             "review_due",
             "tags",

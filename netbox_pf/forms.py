@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any, ClassVar
 
 from dcim.models import Device, Interface
 from django import forms
+from django.core.exceptions import ValidationError
 from django.contrib.postgres.forms import SimpleArrayField
 from django.utils.translation import gettext_lazy as _
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
@@ -42,6 +44,7 @@ from .models import (
     NATSettings,
     ResolverZone,
 )
+from .otguard import Wanted, wanted
 
 
 class AliasForm(NetBoxModelForm):
@@ -432,3 +435,31 @@ class ManagementACLFilterForm(NetBoxModelFilterSetForm):
     )
     source_network: forms.CharField = forms.CharField(required=False)
     tag: TagFilterField = TagFilterField(ManagementACL)
+
+
+class OTGuardImportForm(forms.Form):
+    """Loads an OT guard export onto one firewall (#742). ``export`` cleans to the rules the file asks for."""
+
+    device: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all(), label=_("Firewall"))
+    interface: forms.CharField = forms.CharField(
+        max_length=512, label=_("Interface"), help_text=_("The pf interface the new rules go on, such as lan or opt2.")
+    )
+    direction: forms.ChoiceField = forms.ChoiceField(
+        choices=DirectionChoices, initial=DirectionChoices.IN, label=_("Direction")
+    )
+    first_sequence: forms.IntegerField = forms.IntegerField(
+        min_value=0, label=_("First rule number"), help_text=_("New rules take the free numbers from here up.")
+    )
+    export: forms.FileField = forms.FileField(
+        label=_("OT guard export"), help_text=_("The JSON from OT guard's export (format otguard-approved/1).")
+    )
+
+    def clean_export(self) -> list[Wanted]:
+        try:
+            data: object = json.loads(self.cleaned_data["export"].read())
+        except ValueError:
+            raise forms.ValidationError(_("The file is not JSON.")) from None
+        try:
+            return wanted(data)
+        except ValidationError as error:
+            raise forms.ValidationError(error.messages) from None

@@ -127,3 +127,11 @@ class OutboundNATModeChoices(ChoiceSet):
         (ADVANCED, "Advanced (manual)", "purple"),
         (DISABLED, "Disabled", "gray"),
     )
+
+
+class RuleOriginChoices(ChoiceSet):
+    """Where a firewall rule came from: written by a person, or imported from a list (card 593, #742)."""
+
+    MANUAL = ""
+    OTGUARD = "otguard"
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((MANUAL, "Written here"), (OTGUARD, "OT guard approved list"))

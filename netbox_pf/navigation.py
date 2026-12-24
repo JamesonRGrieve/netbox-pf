@@ -9,7 +9,15 @@ from .menuperms import guarded
 _rules = PluginMenuItem(
     link="plugins:netbox_pf:firewallrule_list",
     link_text="Firewall Rules",
-    buttons=[PluginMenuButton("plugins:netbox_pf:firewallrule_add", "Add", "mdi mdi-plus-thick")],
+    buttons=[
+        PluginMenuButton("plugins:netbox_pf:firewallrule_add", "Add", "mdi mdi-plus-thick"),
+        PluginMenuButton(
+            "plugins:netbox_pf:firewallrule_otguard_import",
+            "Import the OT guard approved list",
+            "mdi mdi-shield-check",
+            permissions=["netbox_pf.add_firewallrule", "netbox_pf.change_firewallrule"],
+        ),
+    ],
 )
 _nat = PluginMenuItem(
     link="plugins:netbox_pf:natrule_list",

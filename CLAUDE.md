@@ -69,6 +69,7 @@ module's `firewall_rules` contract reads it back to reconcile the live boxes.
 | `api/serializers.py`, `api/views.py`, `api/urls.py` | REST API (`NetBoxModelViewSet`) — the contract `ansible-tofu` reads |
 | `filtersets.py` | `NetBoxModelFilterSet` per model (drives API + UI filtering) |
 | `tables.py`, `forms.py`, `navigation.py`, `views.py`, `urls.py`, `templates/` | UI layer |
+| `otguard.py`, `templates/netbox_pf/otguard_import.html` | Import of OT guard's approved list (#742, OPNsense Plugins' os-ot-guard export, format `otguard-approved/1`): `wanted(data)` reads the file (one rule per conversation and port, plus the return rule for EtherNet/IP UDP 2222; repeats collapse, first description wins; a ValidationError names the first bad row); `apply(device, interface, direction, first_sequence, rules)` adds pass quick address-to-address rules on the free numbers from `first_sequence`, updates a changed description, deletes nothing and returns the imported rules no longer in the file (`stale`). Rules are matched by source, destination, transport and port among `origin=otguard` rules only. Page `firewall-rules/import-ot-guard/` (`OTGuardImportView`, menu button), needs add and change; a rule outside the person's object permissions undoes the import |
 | `graphql/` | GraphQL types — `MSSClampType`, `ResolverZoneType`, `NATSettingsType` (`schema` list in `graphql/__init__.py`); a type whose `str()` reads FKs must declare them on `display` (`select_related`) or the optimizer leaves them unloaded |
 
 ### Model — the pf SoT (lossless by construction)
@@ -82,6 +83,8 @@ module's `firewall_rules` contract reads it back to reconcile the live boxes.
   column → an OPNsense `<filter><rule>` round-trips with **zero loss**. Ownership is not a pf
   field: `owner` (NetBox's `OwnerMixin` → `users.Owner`, PROTECT) and `review_due` (date; filter
   `review_overdue`), batch 3 on card 593.
+  `origin` (`RuleOriginChoices`: blank = written here, `otguard` = imported; not editable, filter `origin`) marks the
+  rules an import may update.
 - **`MSSClamp`**: `device` FK + `interface` (OneToOne → `dcim.Interface`, so one clamp per
   interface; `clean()` rejects an interface of another device) + `mss` (`MSS_MIN`–`MSS_MAX`,
   576–9000) + `description`. It is OPNsense's interface `<mss>` (a pf scrub max-mss rule).

@@ -34,6 +34,10 @@ opnsense module's `firewall_rules` contract reads it back 1:1.
   `gateway`, `quick`, `log`, `statetype`, `sched`, `tcpflags`, `icmptype`, `reply_to`,
   `tag`, `disabled`, `description`. Plus NetBox's own `owner` (who answers for the rule) and
   `review_due` (when they next confirm it's still needed; filter `review_overdue`).
+  `origin` says whether a rule was written here or imported from an OT guard approved list. *Import the OT guard
+  approved list* (Firewall Rules menu) loads os-ot-guard's export (format `otguard-approved/1`) onto one firewall: one
+  pass rule per approved conversation and port, plus the return rule for EtherNet/IP UDP 2222. A re-import adds new
+  rules and updates changed descriptions; it never deletes, and lists the imported rules no longer in the file.
 - **MSSClamp** — `device` + `interface` (one clamp per `dcim.Interface`, which must belong to
   `device`) + `mss` (576–9000): OPNsense's interface `<mss>`, realized as a pf scrub
   max-mss rule. REST `mss-clamps/`, GraphQL `netbox_pf_mss_clamp(_list)`.

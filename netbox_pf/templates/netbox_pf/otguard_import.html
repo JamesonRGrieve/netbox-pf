@@ -1,0 +1,48 @@
+{% extends 'base/layout.html' %}
+{% comment %}SPDX-License-Identifier: AGPL-3.0-or-later{% endcomment %}
+{% load i18n %}
+{% load form_helpers %}
+
+{% block title %}{% trans "Import the OT guard approved list" %}{% endblock %}
+
+{% block content %}
+{% if sections %}
+<p>
+  <a href="{{ device.get_absolute_url }}">{{ device }}</a>:
+  {% trans "the rules reach the firewall with its next pipeline run." %}
+</p>
+{% for label, rules in sections %}
+<div class="card">
+  <h2 class="card-header">{{ label }} <span class="badge text-bg-secondary">{{ rules|length }}</span></h2>
+  <ul class="list-group list-group-flush">
+    {% for rule in rules %}
+    <li class="list-group-item text-break">
+      <a href="{{ rule.get_absolute_url }}">{{ rule }}</a>
+      {{ rule.source }} &rarr; {{ rule.destination }} {{ rule.protocol }}/{{ rule.destination_port }}
+      <span class="text-muted">{{ rule.description }}</span>
+    </li>
+    {% empty %}
+    <li class="list-group-item text-muted">{% trans "None" %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endfor %}
+{% else %}
+<form method="post" enctype="multipart/form-data" class="form-object-edit">
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}
+  <div class="alert alert-danger" role="alert">{{ error }}</div>
+  {% endfor %}
+  <div class="field-group my-4">
+    {% render_field form.device %}
+    {% render_field form.interface %}
+    {% render_field form.direction %}
+    {% render_field form.first_sequence %}
+    {% render_field form.export %}
+  </div>
+  <div class="text-end">
+    <button type="submit" class="btn btn-primary">{% trans "Import" %}</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

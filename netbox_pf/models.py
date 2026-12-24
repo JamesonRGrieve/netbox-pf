@@ -26,6 +26,7 @@ from .choices import (
     IPProtocolChoices,
     NATTypeChoices,
     OutboundNATModeChoices,
+    RuleOriginChoices,
 )
 
 
@@ -146,6 +147,16 @@ class FirewallRule(NetBoxModel):
         blank=True,
         verbose_name=_("review due"),
         help_text=_("When the rule's owner next confirms it is still needed."),
+    )
+
+    origin: models.CharField[str] = models.CharField(
+        max_length=16,
+        choices=RuleOriginChoices,
+        default=RuleOriginChoices.MANUAL,
+        blank=True,
+        editable=False,
+        verbose_name=_("origin"),
+        help_text=_("The list this rule was imported from; blank when written here. A re-import updates only its own."),
     )
 
     # Platform-specific rule identity (kept verbatim for round-trip)
