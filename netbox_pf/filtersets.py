@@ -20,6 +20,7 @@ from .choices import (
     FirewallActionChoices,
     NATTypeChoices,
     OutboundNATModeChoices,
+    RuleOriginChoices,
 )
 from .models import (
     Alias,
@@ -81,6 +82,7 @@ class FirewallRuleFilterSet(OwnerFilterMixin, NetBoxModelFilterSet):
     review_overdue: django_filters.BooleanFilter = django_filters.BooleanFilter(
         method="filter_review_overdue", label="Review overdue"
     )
+    origin: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=RuleOriginChoices)
 
     class Meta:
         model = FirewallRule
@@ -107,7 +109,6 @@ class FirewallRuleFilterSet(OwnerFilterMixin, NetBoxModelFilterSet):
             "tracker",
             "uuid",
             "review_due",
-            "origin",
         )
 
     def filter_review_overdue(self, queryset: QuerySet[Any], name: str, value: bool) -> QuerySet[Any]:

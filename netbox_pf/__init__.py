@@ -26,7 +26,7 @@ class NetBoxPFConfig(PluginConfig):
     max_version = "4.7.99"
     required_plugins: tuple[str, ...] = ("netbox_dns",)
     # Counted on netbox-services' "Waiting for me" dashboard tile (G5), when that plugin is installed.
-    waiting: tuple[tuple[str, str, dict[str, str]], ...] = (
+    waiting: tuple[tuple[object, str, dict[str, str]], ...] = (
         (_("Firewall rules due for review"), "netbox_pf.firewallrule", {"review_overdue": "true"}),
     )
 
