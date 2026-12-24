@@ -7,8 +7,8 @@ from typing import Any, ClassVar
 
 from dcim.models import Device, Interface
 from django import forms
-from django.core.exceptions import ValidationError
 from django.contrib.postgres.forms import SimpleArrayField
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from netbox.forms.mixins import OwnerFilterMixin, OwnerMixin

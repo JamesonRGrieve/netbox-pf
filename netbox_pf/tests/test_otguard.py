@@ -9,12 +9,11 @@ from typing import Any
 
 from core.models import ObjectType
 from dcim.models import Device
-from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
-from users.models import ObjectPermission
+from users.models import ObjectPermission, User
 from utilities.testing import create_test_device
 
 from ..choices import DirectionChoices, EndpointTypeChoices, FirewallActionChoices, RuleOriginChoices
@@ -84,7 +83,12 @@ class WantedTest(SimpleTestCase):
         cases["not the same IP version"] = export(conversation("10.0.0.1", "fd00::1", "modbus", []))
         cases["'http' is not a protocol"] = export(conversation("10.0.0.1", "10.0.0.2", "http", []))
         cases["has no ports"] = export(conversation("10.0.0.1", "10.0.0.2", "modbus", []))
-        for bad in ("502", {"transport": "sctp", "port": 502}, {"transport": "tcp", "port": True}, {"transport": "udp"}):
+        for bad in (
+            "502",
+            {"transport": "sctp", "port": 502},
+            {"transport": "tcp", "port": True},
+            {"transport": "udp"},
+        ):
             cases[f"{bad!r} is not a TCP or UDP port"] = export(conversation("10.0.0.1", "10.0.0.2", "modbus", [bad]))
         cases["is not a TCP or UDP port"] = export(
             conversation("10.0.0.1", "10.0.0.2", "modbus", [{"transport": "tcp", "port": 65536}])
@@ -186,8 +190,8 @@ class ImportPageTest(TestCase):
         cls.device = create_test_device("ot-fw")
         cls.other = create_test_device("office-fw")
 
-    def _user(self, constraints: dict[str, str] | None = None) -> Any:
-        user = get_user_model().objects.create_user(username="ot")
+    def _user(self, constraints: dict[str, str] | None = None) -> User:
+        user = User.objects.create_user(username="ot")
         for model, actions, limits in (
             (FirewallRule, ["view", "add", "change"], constraints),
             (Device, ["view"], None),
@@ -204,7 +208,7 @@ class ImportPageTest(TestCase):
         return self.client.post(reverse(URL), data)
 
     def test_needs_add_and_change(self) -> None:
-        self.client.force_login(get_user_model().objects.create_user(username="viewer"))
+        self.client.force_login(User.objects.create_user(username="viewer"))
         self.assertEqual(self.client.get(reverse(URL)).status_code, 403)
 
     def test_shows_the_form(self) -> None:

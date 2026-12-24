@@ -33,9 +33,7 @@ urlpatterns: list[URLPattern] = [
     path("firewall-rules/", views.FirewallRuleListView.as_view(), name="firewallrule_list"),
     path("firewall-rules/add/", views.FirewallRuleEditView.as_view(), name="firewallrule_add"),
     path("firewall-rules/delete/", views.FirewallRuleBulkDeleteView.as_view(), name="firewallrule_bulk_delete"),
-    path(
-        "firewall-rules/import-ot-guard/", views.OTGuardImportView.as_view(), name="firewallrule_otguard_import"
-    ),
+    path("firewall-rules/import-ot-guard/", views.OTGuardImportView.as_view(), name="firewallrule_otguard_import"),
     path("firewall-rules/<int:pk>/", views.FirewallRuleView.as_view(), name="firewallrule"),
     path("firewall-rules/<int:pk>/edit/", views.FirewallRuleEditView.as_view(), name="firewallrule_edit"),
     path("firewall-rules/<int:pk>/delete/", views.FirewallRuleDeleteView.as_view(), name="firewallrule_delete"),
