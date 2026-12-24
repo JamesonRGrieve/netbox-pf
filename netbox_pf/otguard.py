@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Import of the OT guard approved list as firewall rules (#742, card 593).
+"""Import of the OT guard approved list as firewall rules (#742, card 593). Format reference: opnsense-ot-guard
+86079f9 (its README's API section), which keeps client, server and protocol unique.
 
 The file is os-ot-guard's export (``GET /api/otguard/settings/export``, format ``otguard-approved/1``):
 ``conversations``, each with ``client``, ``server``, ``protocol``, ``description`` and ``ports`` (``transport``,
